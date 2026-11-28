@@ -268,7 +268,7 @@ export async function onRequest({ request: req, env, params }) {
   const parts = [].concat(params.route || []);
   const path = parts.join("/"), method = req.method;
   if (!env.WALK) return err("저장소(KV)가 연결되지 않았습니다.", 503);
-  if (path === "ping") return J({ ok: true, ver: 14 });
+  if (path === "ping") return J({ ok: true, ver: 16 });
   if (path === "signup" && method === "POST") return await signup(req, env);
   if (path === "signup" && method === "GET") { const v = await getInvite(env); return J({ ok: true, open: !!v.open }); }   // 번호 없이 (초대 열쇠로)
   const g = await gate(req, env); if (g.res) return g.res;
@@ -290,6 +290,13 @@ export async function onRequest({ request: req, env, params }) {
       const { value, metadata } = await env.WALK.getWithMetadata(K(ctx, "a:" + parts[1]), "arrayBuffer");
       if (!value) return err("목소리 파일이 없습니다.", 404);
       return new Response(value, { headers: { "content-type": String(metadata?.mime || "audio/webm").split(";")[0], "cache-control": "private, max-age=86400" } });
+    }
+    if (path === "dictate" && method === "POST") {   // 칸에 넣을 말 → 글 (보관하지 않음)
+      const buf = await req.arrayBuffer();
+      if (!buf.byteLength || buf.byteLength > 3_000_000) return err("녹음이 너무 길거나 비었습니다.", 413);
+      const sec = Math.min(60, Math.max(1, Number(req.headers.get("x-sec")) || 10));
+      try { const r = await transcribe(env, env.WALK, buf, req.headers.get("content-type") || "audio/webm", sec, K(ctx, ""), capOf(env, ctx)); return J({ ok: true, text: r.text }); }
+      catch (x) { return err(x.message, x.status || 502); }
     }
     if (path === "usage") { const s = await spent(env.WALK, K(ctx, "")); return J({ ok: true, usd: Math.round(s.usd * 100) / 100, calls: s.calls, cap: capOf(env, ctx) }); }
     if (path === "trips" && method === "GET") return J({ ok: true, trips: await getTrips(env.WALK, ctx) });

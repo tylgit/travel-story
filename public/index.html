@@ -10,10 +10,10 @@
 <meta name="apple-mobile-web-app-title" content="발걸음">
 <meta name="robots" content="noindex, nofollow">
 <title>발걸음 이야기</title>
-<link rel="manifest" href="manifest.json?v=14">
-<link rel="icon" href="icons/icon-192.png?v=14">
-<link rel="apple-touch-icon" href="icons/icon-192.png?v=14">
-<link rel="stylesheet" href="vendor/fonts/fonts.css?v=14">
+<link rel="manifest" href="manifest.json?v=16">
+<link rel="icon" href="icons/icon-192.png?v=16">
+<link rel="apple-touch-icon" href="icons/icon-192.png?v=16">
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=16">
 <style>
 /* 2판 디자인: 중립 바탕 + 화면마다 해야 할 일 한 곳만 테라코타. 아이콘은 진행자가 Gemini로 만든 3D 그림 */
 :root{--bg:#F4F3F1;--card:#FFFFFF;--ink:#16171C;--ink2:#4A4C55;--line:#E6E3DE;--chip:#EEEBE6;
@@ -52,6 +52,9 @@ h2{font-size:26px;font-weight:700;margin:28px 2px 6px}
 .row{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:10px 16px;min-height:84px;border:0;border-radius:20px;background:var(--card);text-align:left;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .row .ic{width:64px;height:64px;flex:none}.row b{font-size:21px}.row small{display:block;font-size:16px;color:var(--ink2)}
 /* 작은 막대 */
+.micbtn{min-height:54px;margin-top:8px;font-size:19px}
+.micbtn img{width:32px;height:32px}
+.micbtn.on{background:#AD4F35;border-color:#AD4F35;color:#fff;animation:breathe 1.6s ease-in-out infinite}
 .btn2{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:10px 0 0;padding:8px 16px;border:2px solid var(--line);border-radius:16px;background:var(--card);font-size:20px}
 .btn2:active{background:#F1EEE9}
 .btn2 .ic{width:34px;height:34px}
@@ -273,7 +276,7 @@ a.btn2{text-decoration:none;color:var(--ink)}
   <button class="btn2" id="btnFb"><span class="ic"><img class="gi" src="icons/3d/pencil.png" alt=""></span>고칠 점 알리기</button>
   <button class="btn2 hidden" id="btnUsers">친구 번호 관리 (진행자만)</button>
   <button class="btn2 hidden" id="btnFbList">친구들이 보낸 고칠 점 보기</button>
-  <div class="ver">앱 버전: 2026-11-28 (14판 · 일상은 달마다 일기 · 누구나 가입)<br><a href="#" id="btnOut">다른 번호로 들어가기</a><br>장소 이름: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자</div>
+  <div class="ver">앱 버전: 2026-11-28 (16판 · 말로 넣기는 OpenAI로)<br><a href="#" id="btnOut">다른 번호로 들어가기</a><br>장소 이름: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자</div>
 </section>
 </div>
 
@@ -341,7 +344,7 @@ a.btn2{text-decoration:none;color:var(--ink)}
 
 <script>
 
-const VER = 14;
+const VER = 16;
 const $ = id => document.getElementById(id);
 const KIND = { moment: "지금 이야기", dayend: "오늘 마무리", opening: "여는 말", closing: "맺는 말", note: "글로 남김" };
 const HINTS = ["무엇이 보이세요?", "무슨 소리가 들리세요?", "어떤 냄새가 나세요?", "지금 날씨와 바람은 어떤가요?",
@@ -491,6 +494,61 @@ async function render() {
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const IC = n => `<img src="icons/3d/${n}.png" alt="">`;
+
+// ---------- 모든 입력 칸을 목소리로 ----------
+// 번호로 들어온 뒤: 녹음해서 OpenAI 받아쓰기 (자서전 앱과 같음)
+// 번호가 없는 가입·번호 화면: 휴대폰의 말 알아듣기 (무료, 남의 키를 쓰지 않음)
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const KDIG = { 공: "0", 영: "0", 일: "1", 이: "2", 삼: "3", 사: "4", 오: "5", 육: "6", 륙: "6", 칠: "7", 팔: "8", 구: "9" };
+const toDigits = t => String(t).replace(/[공영일이삼사오육륙칠팔구]/g, c => KDIG[c]).replace(/\D/g, "");
+let MIC = null;
+function putText(el, t) {
+  t = String(t || "").trim(); if (!t) return;
+  if (el.type === "tel") el.value = toDigits(t).slice(0, el.maxLength > 0 ? el.maxLength : 20);
+  else if (el.tagName === "TEXTAREA" && el.value.trim()) el.value = el.value.replace(/\s*$/, " ") + t;
+  else el.value = t.replace(/[.。]$/, "");
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+}
+function micSet(b, on, msg) { b.classList.toggle("on", !!on); b.innerHTML = msg || (on ? "● 듣는 중… 다 말하면 누르세요" : IC("mic") + "<span>말로 넣기</span>"); }
+async function micGo(el, b) {
+  if (MIC) { const m = MIC; MIC = null; m.stop(); if (m.b === b) return; }
+  const useServer = !!code() && !!window.MediaRecorder && !!navigator.mediaDevices?.getUserMedia;
+  if (!useServer && SR) {
+    const r = new SR(); r.lang = "ko-KR"; r.interimResults = false; r.continuous = el.tagName === "TEXTAREA"; r.maxAlternatives = 1;
+    let got = "";
+    r.onresult = ev => { for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) got += ev.results[i][0].transcript + " "; };
+    r.onerror = ev => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") toast("마이크를 허용해 주세요"); else if (ev.error !== "no-speech" && ev.error !== "aborted") toast("잘 듣지 못했어요. 다시 눌러 주세요"); };
+    r.onend = () => { putText(el, got); micSet(b, false); if (MIC && MIC.r === r) MIC = null; };
+    MIC = { r, b, stop: () => r.stop() }; micSet(b, true);
+    try { r.start(); } catch (x) { MIC = null; micSet(b, false); }
+    return;
+  }
+  if (!useServer) return toast("이 휴대폰은 여기서 말로 넣기가 안 됩니다. 자판의 마이크를 써 주세요");
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (x) { return toast("마이크를 허용해 주세요"); }
+  const mt = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+  const rec = new MediaRecorder(st, mt ? { mimeType: mt } : {}), ch = [], t0 = Date.now();
+  rec.ondataavailable = ev => ev.data.size && ch.push(ev.data);
+  rec.onstop = async () => {
+    st.getTracks().forEach(t => t.stop()); micSet(b, false, "글로 바꾸는 중…");
+    try {
+      const blob = new Blob(ch, { type: rec.mimeType || "audio/webm" });
+      const j = await api("dictate", { method: "POST", headers: { "content-type": blob.type, "x-sec": String(Math.round((Date.now() - t0) / 1000)) }, body: blob });
+      putText(el, j.text);
+    } catch (x) { toast("글로 바꾸지 못했어요: " + x.message); }
+    micSet(b, false);
+  };
+  const auto = setTimeout(() => { if (MIC && MIC.rec === rec) { MIC = null; rec.stop(); } }, el.tagName === "TEXTAREA" ? 60000 : 15000);   // 짧은 칸은 15초면 저절로 멈춤
+  MIC = { rec, b, stop: () => { clearTimeout(auto); rec.stop(); } }; micSet(b, true); rec.start();
+}
+function micAll(root = document) {
+  root.querySelectorAll("input[type=text],input[type=tel],textarea").forEach(el => {
+    if (el.dataset.mic || el.id === "suHp" || el.closest(".hidden.nomic")) return;
+    if (!SR && !code()) return;   // 번호 없이 말 알아듣기도 없으면 단추를 달지 않음
+    el.dataset.mic = "1";
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn2 micbtn"; micSet(b, false);
+    b.onclick = () => micGo(el, b); el.after(b);
+  });
+}
 function statusOf(e) {
   if (!e.synced) return "휴대폰에만";
   if (e.blob || e.hasAudio) return (e.text != null && !e.sttError) ? "글로 바꿈" : "글 기다리는 중";
@@ -529,7 +587,7 @@ async function act(id, a, btn) {
 }
 
 // ---------- 글 고치기 / 글로 남기기 ----------
-function sheet(html) { $("sheetIn").innerHTML = html; $("sheet").classList.remove("hidden"); }
+function sheet(html) { if (MIC) { const m = MIC; MIC = null; m.stop(); } $("sheetIn").innerHTML = html; $("sheet").classList.remove("hidden"); micAll($("sheetIn")); }
 function closeSheet() { $("sheet").classList.add("hidden"); }
 async function openFix(e) {
   const orig = e.text || e.typed || "";
@@ -731,6 +789,7 @@ function home() {
   // 이름·진행자 여부를 조용히 새로 받아 둠 (번호는 그대로, 저장소도 그대로)
   if (navigator.onLine) api("check").then(j => { if ((j.uid || "") === (localStorage.getItem("walkUid") || "")) { setMe(j); render(); } }).catch(() => {});
 }
+micAll();
 if (code()) home(); else showIntro();
 function showIntro() {
   const inst = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
@@ -766,7 +825,7 @@ $("btnSignupGo").onclick = async () => {
   try { const j = await api("check", {}, SU.code); setMe(j); localStorage.setItem("walkCode", SU.code); localStorage.removeItem("viewTrip"); location.reload(); }
   catch (x) { alert("들어가지 못했어요. 번호 화면에서 " + SU.code + " 를 넣어 주세요."); }
 };
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=14").catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=16").catch(() => {});
 setInterval(() => { if (!document.hidden) sync(); }, 60000);
 
 // ---------- 사진 ----------
@@ -1219,7 +1278,7 @@ async function buildBook() {
 }
 
 </script>
-<script src="vendor/mp4-muxer.js?v=14"></script>
-<script src="video.js?v=14"></script>
+<script src="vendor/mp4-muxer.js?v=16"></script>
+<script src="video.js?v=16"></script>
 </body>
 </html>

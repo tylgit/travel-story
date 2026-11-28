@@ -1,6 +1,6 @@
 // 발걸음 이야기 — 인터넷이 없어도 화면이 열리게 (기록 자체는 휴대폰 IndexedDB에 저장)
-const CACHE = "balgeoum-v14";
-const SHELL = ["/", "/manifest.json?v=14", "/icons/icon-192.png?v=14", "/icons/icon-512.png", "/vendor/fonts/fonts.css?v=14", "/video.js?v=14", "/vendor/mp4-muxer.js?v=14",
+const CACHE = "balgeoum-v16";
+const SHELL = ["/", "/manifest.json?v=16", "/icons/icon-192.png?v=16", "/icons/icon-512.png", "/vendor/fonts/fonts.css?v=16", "/video.js?v=16", "/vendor/mp4-muxer.js?v=16",
   ...["mic", "moon", "note", "case", "book", "pin", "play", "pencil", "printer", "house", "feet", "camera"].map(n => `/icons/3d/${n}.png`)];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
