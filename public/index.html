@@ -72,6 +72,25 @@ html.i18n-wait body{visibility:hidden}
 .shelf-card.done{background:#EFEEEB;border-style:dashed}
 .shelf-card.done .cv{filter:grayscale(.5)}
 .badge.end{background:#DDDAD4;color:#3d3a35}
+/* 18판: 3D 책장 — 큰 책 표지가 나무 선반 위에 */
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:0 0 6px}
+.bk-item{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.bk-stand{position:relative;width:100%;display:flex;justify-content:center;padding:14px 0 16px}
+.bk-stand::after{content:"";position:absolute;left:-10px;right:-10px;bottom:0;height:16px;border-radius:4px;background:linear-gradient(#D9AE7E,#B98653 60%,#9A6B3E);box-shadow:0 6px 8px -2px rgba(70,40,10,.28),inset 0 2px 0 rgba(255,255,255,.35)}
+.bk-item:nth-child(odd):last-child .bk-stand::after{right:calc(-100% - 24px)}
+.bk{position:relative;width:100%;max-width:156px;aspect-ratio:3/4;padding:0;border:0;border-radius:6px 16px 16px 6px;background:linear-gradient(150deg,var(--b1),var(--b2));overflow:hidden;transform:perspective(600px) rotateY(-10deg);transform-origin:left center;box-shadow:inset 12px 0 0 rgba(0,0,0,.16),inset 15px 0 0 rgba(255,255,255,.28),inset 0 -6px 0 rgba(0,0,0,.08),6px 8px 0 -2px #EDE6DA,7px 9px 0 -2px #CFC5B6,8px 14px 18px rgba(0,0,0,.22);transition:transform .2s}
+.bk:active{transform:perspective(600px) rotateY(0) scale(.97)}
+.bk.trip{--b1:#C46A4E;--b2:#8E3B26}.bk.soon{--b1:#5E7FB8;--b2:#34507F}.bk.diary{--b1:#7B9D6C;--b2:#4C6B41}
+.bk.done{--b1:#B5B0A8;--b2:#86817A;filter:saturate(.6)}
+.bk .ic{position:absolute;left:20%;right:8%;top:16%;bottom:24%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.28))}
+.bk .ph{position:absolute;inset:0 0 0 12px}.bk .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.bk .ttl{position:absolute;left:14px;right:6px;bottom:8px;padding:2px 4px;border-radius:6px;background:rgba(255,255,255,.88);color:var(--ink);font-size:15px;font-weight:700;line-height:1.25;max-height:2.6em;overflow:hidden}
+.bk-item h4{margin:6px 0 0;font-size:19px;line-height:1.3}
+.bk-item .meta{font-size:15px;color:var(--ink2);line-height:1.4}
+.bk-item .badge{font-size:15px;margin:4px 2px 0}
+.bk-item .acts{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:8px}
+.bk-item .acts button{min-height:50px;padding:4px 8px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:17px;line-height:1.25}
+.bk-item .acts button.main{font-weight:700;border-color:#CFC5B6}
 .intro-lead{font-size:22px;margin:14px 2px 6px;line-height:1.6}
 .feat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
 .feat>div{background:var(--card);border-radius:18px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:2px}
@@ -283,7 +302,7 @@ a.btn2{text-decoration:none;color:var(--ink)}
   <button class="btn2" id="btnFb"><span class="ic"><img class="gi" src="icons/3d/pencil.png" alt=""></span>고칠 점 알리기</button>
   <button class="btn2 hidden" id="btnUsers">친구 번호 관리 (진행자만)</button>
   <button class="btn2 hidden" id="btnFbList">친구들이 보낸 고칠 점 보기</button>
-  <div class="ver">앱 버전: 2026-11-28 (18판 · English 맨 위로)<br><a href="#" id="btnOut">다른 번호로 들어가기</a><br>장소 이름: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자</div>
+  <div class="ver">앱 버전: 2026-11-28 (18판 · 3D 책장)<br><a href="#" id="btnOut">다른 번호로 들어가기</a><br>장소 이름: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자</div>
 </section>
 </div>
 
@@ -364,7 +383,7 @@ function monthNameX(m, en) { const [y, mm] = m.split("-").map(Number); return en
 const enOf = e => { const w = e.fix || e.text || e.typed || ""; return e.en && e.enSrc === w ? e.en : w; };   // 영어 책: 옮긴 글 (없으면 원래 글)
 const tripNameB = (t, en) => en && t.en && t.enSrc === t.name ? t.en : t.name;
 
-const VER = 17;
+const VER = 18;
 const $ = id => document.getElementById(id);
 const KIND = { moment: "지금 이야기", dayend: "오늘 마무리", opening: "여는 말", closing: "맺는 말", note: "글로 남김" };
 const HINTS = ["무엇이 보이세요?", "무슨 소리가 들리세요?", "어떤 냄새가 나세요?", "지금 날씨와 바람은 어떤가요?",
@@ -1152,27 +1171,28 @@ async function openShelf() {
   $("viewShelf").classList.remove("hidden"); $("viewShelf").scrollTop = 0;
   const T = await loadTrips(), cur = curTrip(T), nx = nextTrip(T), vid = viewId(T), td = dayOf(new Date());
   const all = (await allE()), ph = (await allP()).filter(p => !p.removed && p.kind !== "video");
-  const card = b => {
+  const card = (b, i) => {
     const es = all.filter(e => inBook(e, T, b.id)), ids = new Set(es.map(e => e.id)), isDiary = b.id.startsWith("d:");
     const cover = ph.filter(p => ids.has(p.entryId)).sort((a, c) => (a.addedAt || 0) - (c.addedAt || 0))[0];
     const isCur = b.t && cur && cur.id === b.id, isDone = b.t && !isCur && b.t.start <= td;
     const tag = b.t ? (isCur ? "지금 여행" : b.t.start > td ? "곧 시작" : "끝남") : b.id === "d:" + thisMonth() ? "이번 달" : "";
     const dates = b.t ? `${dayLabel(b.t.start)} ~ ${b.t.end ? dayLabel(b.t.end) : isCur ? "진행 중" : dayLabel(endOf(b.t, T))}` : `여행이 아닌 날 · ${[...new Set(es.map(e => e.localDay))].length}일 기록`;
     const seeing = vid === b.id || (vid === "" && b.id === "d:" + thisMonth());
-    return `<div class="card shelf-card ${isDone ? "done" : ""}"><div class="cv ${cover ? "" : "ic"}" ${cover ? `data-k="${cover.key}"` : ""}>${cover ? `<img alt="">` : `<img class="gi" src="icons/3d/${b.t ? "case" : "note"}.png" alt="">`}</div>
-      <div style="flex:1"><h4>${esc(b.t ? b.t.name : monthName(b.id.slice(2)))} ${tag ? `<span class="badge ${isDone ? "end" : ""}">${tag}</span>` : ""}${seeing ? ` <span class="badge">보는 중</span>` : ""}</h4>
+    const cls = !b.t ? "diary" : isDone ? "done" : isCur ? "trip" : "soon", name = b.t ? b.t.name : monthName(b.id.slice(2));
+    return `<div class="bk-item ${isDone ? "done" : ""} pop ${["", "d1", "d2", "d3"][i % 4]}"><div class="bk-stand"><button class="bk ${cls}" data-cover="${esc(b.id)}" aria-label="이 책 보기">${cover ? `<span class="ph" data-k="${cover.key}"><img alt=""></span>` : `<span class="ic"><img class="gi" src="icons/3d/${b.t ? "case" : "note"}.png" alt=""></span>`}<span class="ttl">${esc(name)}</span></button></div>
+      <h4>${esc(name)}</h4><div>${tag ? `<span class="badge ${isDone ? "end" : ""}">${tag}</span>` : ""}${seeing ? `<span class="badge">보는 중</span>` : ""}</div>
       <div class="meta">${esc(dates)}</div><div class="meta">이야기 ${es.filter(e => !e.hidden).length}개 · 사진 ${ph.filter(p => ids.has(p.entryId)).length}장</div>
-      <div class="acts"><button data-open="${esc(b.id)}">이 책 보기</button>${isCur ? `<button data-end="${esc(b.id)}">여행 끝내기</button>` : ""}${b.t ? `<button data-edit="${esc(b.id)}">이름·날짜 고치기</button>` : ""}</div></div></div>`;
+      <div class="acts"><button class="main" data-open="${esc(b.id)}">이 책 보기</button>${isCur ? `<button data-end="${esc(b.id)}">여행 끝내기</button>` : ""}${b.t ? `<button data-edit="${esc(b.id)}">이름·날짜 고치기</button>` : ""}</div></div>`;
   };
   const now = T.filter(x => (cur && cur.id === x.id) || x.start > td).map(x => ({ id: x.id, t: x }));
   const done = [...T].reverse().filter(x => !(cur && cur.id === x.id) && x.start <= td).map(x => ({ id: x.id, t: x }));
   $("shelf").innerHTML =
-    (now.length ? `<h3 class="shelf-h">지금 · 곧 시작</h3>` + now.map(card).join("") : "") +
-    (done.length ? `<h3 class="shelf-h">끝난 여행</h3>` + done.map(card).join("") : "") +
-    `<h3 class="shelf-h">일상 · 일기</h3><p class="sub" style="margin:0 4px 8px">여행이 아닌 날에 남긴 이야기는 달마다 일기 한 권이 됩니다. 끄거나 끝낼 필요가 없습니다.</p>` +
-    [...new Set([thisMonth(), ...all.filter(e => tripOf(e, T) === "").map(e => e.localDay.slice(0, 7))])].sort().reverse().map(m => card({ id: "d:" + m, t: null })).join("");
+    (now.length ? `<h3 class="shelf-h">지금 · 곧 시작</h3><div class="shelf">` + now.map(card).join("") + `</div>` : "") +
+    (done.length ? `<h3 class="shelf-h">끝난 여행</h3><div class="shelf">` + done.map(card).join("") + `</div>` : "") +
+    `<h3 class="shelf-h">일상 · 일기</h3><p class="sub" style="margin:0 4px 8px">여행이 아닌 날에 남긴 이야기는 달마다 일기 한 권이 됩니다. 끄거나 끝낼 필요가 없습니다.</p><div class="shelf">` +
+    [...new Set([thisMonth(), ...all.filter(e => tripOf(e, T) === "").map(e => e.localDay.slice(0, 7))])].sort().reverse().map((m, i) => card({ id: "d:" + m, t: null }, i)).join("") + `</div>`;
   fillThumbs($("shelf"));
-  $("shelf").querySelectorAll("[data-open]").forEach(x => x.onclick = async () => { localStorage.setItem("viewTrip", x.dataset.open); $("viewShelf").classList.add("hidden"); window.scrollTo(0, 0); await render(); openBook(); });
+  $("shelf").querySelectorAll("[data-open],[data-cover]").forEach(x => x.onclick = async () => { localStorage.setItem("viewTrip", x.dataset.open || x.dataset.cover); $("viewShelf").classList.add("hidden"); window.scrollTo(0, 0); await render(); openBook(); });
   $("shelf").querySelectorAll("[data-edit]").forEach(x => x.onclick = () => tripSheet(T.find(y => y.id === x.dataset.edit)));
   $("shelf").querySelectorAll("[data-end]").forEach(x => x.onclick = async () => {
     const tr = T.find(y => y.id === x.dataset.end);
