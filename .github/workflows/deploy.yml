@@ -1,0 +1,48 @@
+# Cloudflare에 자동으로 올리기
+# - main 에 올리면 → 실제 사이트(Production)
+# - 다른 가지(예: preview) 에 올리면 → 미리 보기 주소 https://<가지이름>.balgeoum.pages.dev
+# 필요한 비밀 칸(Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN  (Cloudflare Pages: Edit 권한만 있는 올리기 전용 열쇠)
+#   CLOUDFLARE_ACCOUNT_ID
+name: Cloudflare에 올리기
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PROJECT: balgeoum
+  SITE_DIR: public
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 열쇠 확인
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::GitHub 비밀 칸에 CLOUDFLARE_API_TOKEN 과 CLOUDFLARE_ACCOUNT_ID 를 먼저 넣어 주세요."; exit 1; fi
+      - name: 올리기
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          PROD=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT" | jq -r '.result.production_branch // empty')
+          if [ -z "$PROD" ]; then echo "::error::Cloudflare 프로젝트 $PROJECT 를 찾지 못했습니다. 열쇠 권한을 확인해 주세요."; exit 1; fi
+          if [ "$GITHUB_REF_NAME" = "${{ github.event.repository.default_branch }}" ]; then
+            BR="$PROD"; echo "실제 사이트로 올립니다 ($PROD)"
+          else
+            BR=$(echo "$GITHUB_REF_NAME" | tr '/_' '--' | tr 'A-Z' 'a-z'); echo "미리 보기로 올립니다 ($BR)"
+            if [ "$BR" = "$PROD" ]; then echo "::error::가지 이름이 실제 사이트 가지와 같습니다."; exit 1; fi
+          fi
+          npx --yes wrangler@4 pages deploy "$SITE_DIR" --project-name "$PROJECT" --branch "$BR" \
+            --commit-hash "$GITHUB_SHA" --commit-message "$(git log -1 --pretty=%s | head -c 300)" --commit-dirty=true

@@ -1,0 +1,20 @@
+name = "balgeoum"
+pages_build_output_dir = "public"
+compatibility_date = "2026-11-01"
+
+# 기록과 목소리 보관 (KV 「balgeoum-walk」)
+[[kv_namespaces]]
+binding = "WALK"
+id = "acd002605e8f41a69d47fa0cd916204e"
+
+[vars]
+AI_CAP_USD = "20"
+# 친구 한 사람의 한 달 받아쓰기 상한 (달러)
+FRIEND_CAP_USD = "8"
+OWNER_NAME = "이태윤"
+# 스스로 가입한 사람 한 달 받아쓰기 상한 (달러)
+OPEN_CAP_USD = "2"
+# 모든 사람을 합친 한 달 받아쓰기 상한 (달러)
+TOTAL_CAP_USD = "30"
+# 한 인터넷 주소에서 하루에 가입할 수 있는 수
+SIGNUP_PER_IP = "3"

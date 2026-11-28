@@ -1,0 +1,17 @@
+발걸음 이야기 — 사용한 그림·글꼴 안내 (Third-party notices)
+================================================================
+화면 디자인과 기능은 진행자(이태윤)가 Claude와 함께 만든 것입니다.
+
+1. 3D 아이콘 (icons/3d/*.png, icons/icon-*.png)
+   진행자가 Google Gemini로 직접 만든 그림을 잘라 바탕을 지운 것입니다 (2026-11-25).
+   원본: _개발도구/아이콘원본/
+
+2. 본고딕 (Noto Sans KR), 나눔명조 (Nanum Myeongjo) 글꼴 — vendor/fonts/
+   SIL Open Font License 1.1 — https://openfontlicense.org (각 LICENSE 파일 참고)
+   @fontsource 패키지에서 가져와 앱 안에 넣음 (인터넷 없이도 보이도록)
+
+3. 장소 이름 — OpenStreetMap Nominatim
+   © OpenStreetMap 기여자, ODbL — https://www.openstreetmap.org/copyright
+
+4. mp4-muxer (영상을 보통 MP4 한 덩어리로 묶기) — vendor/mp4-muxer.js, 버전 5.2.2
+   MIT License — https://github.com/Vanilagy/mp4-muxer (vendor/LICENSE-mp4-muxer.txt)

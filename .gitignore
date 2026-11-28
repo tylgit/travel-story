@@ -1,0 +1,9 @@
+# 올리지 않는 것
+보관/
+.wrangler/
+node_modules/
+.dev.vars
+.env
+*.zip
+_gh*.tgz
+_to_delete/

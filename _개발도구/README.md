@@ -1,0 +1,23 @@
+# 발걸음 이야기 — 개발 메모
+- 사이트: https://walk.presencewalk.com (Cloudflare Pages 프로젝트 `balgeoum`)
+- 저장: KV `WALK` — index(기록 목록), a:<id>(원래 목소리), usage:YYYY-MM(받아쓰기 비용)
+- 비밀: ACCESS_CODE(여행 번호), OPENAI_API_KEY — .bat 창에서만 넣음. 채팅에 쓰지 않음
+- 상한: AI_CAP_USD = 20 (wrangler.toml)
+- 화면: public/index.html 한 파일, 인터넷 없을 때 sw.js + 휴대폰 IndexedDB
+- 판 올리기: index.html의 `?v=`·`VER`·sw.js의 CACHE 이름·앱 버전 줄을 함께 올림
+- 검사: 시험 서버 띄운 뒤 `BASE=http://localhost:8788 CODE=11112222 python3 _개발도구/검사/mob.py <스크린샷폴더>` (갤럭시 S26 울트라 크기, 39가지 — 책 미리보기·PDF 포함)
+- 원칙: 원래 목소리·처음 받아쓴 글은 덮어쓰지 않음. 고친 글은 fix에 따로. 말하지 않은 사실을 만들지 않음
+- 장소 이름: OpenStreetMap Nominatim (출처 표시 필수)
+- 디자인: 중립 바탕 + 화면마다 해야 할 일 하나만 테라코타(#AD4F35, 흰 글씨 대비 4.86 이상). 아이콘은 icons/3d (진행자 Gemini 그림, 원본은 _개발도구/아이콘원본)
+- 사진: KV ph:<id>:<pid>, 기록 index의 photos[]. 지우지 않고 removed 표시만
+- 영상: public/video.js — 캔버스+WebAudio+MediaRecorder로 휴대폰 안에서 녹화 (MP4 H.264 우선, 안 되면 WebM). 서버·컴퓨터 필요 없음
+- 아이폰(나중에): 사파리에서 같은 주소 → 공유 → 「홈 화면에 추가」. 녹음 mp4, 영상 mp4. 실제 아이폰 검사는 아직 안 함
+- 내려받기.bat: 컴퓨터 보관용 (여행 번호는 검은 창에만)
+- 영상(4판~): WebCodecs(VideoEncoder H.264 + AudioEncoder AAC, 안 되면 Opus) → vendor/mp4-muxer.js(fastStart in-memory) = 보통 MP4. 안 되는 휴대폰은 MediaRecorder 실시간 녹화. 완료 문구 끝의 mp4-aac / mp4-opus / rec-… 로 어느 방식인지 알 수 있음
+- 동영상 첨부: IndexedDB photos 저장소에 kind:"video"로, 서버에 올리지 않음
+- 6판~ 사람별: 진행자 번호(ACCESS_CODE)는 예전 키 그대로, 친구는 KV user:<번호> → u:<uid>: 앞머리. 진행자 화면 「친구 번호 관리」(/api/users, 진행자만). 고칠 점: fb:… (/api/feedback GET은 진행자만)
+- 휴대폰 저장소도 사람별: IndexedDB "balgeoum"(진행자) / "balgeoum-<uid>"(친구). 번호가 바뀌면 location.reload()
+- 검사: PHONE=iphone 이면 아이폰 크기·UA로 (실제 사파리 아님)
+- 고칠 점 목소리: KV fba:<시각>:<uid>, /api/feedback/audio?k= (진행자만)
+- 여행: KV trips / u:<uid>:trips, 기록 tripId("" = 일상). 휴대폰 IndexedDB "trips". tripOf()가 tripId → 날짜 순으로 찾음
+- 많은 사람 계획: _개발도구/제작노트/많은사람_계획.md
