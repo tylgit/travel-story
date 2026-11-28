@@ -1,28 +1,16 @@
 @echo off
 chcp 65001 >nul
-cd /d "%~dp0"
 echo ==========================================
-echo   발걸음 이야기 - Cloudflare 에 올리기
+echo   발걸음 이야기
 echo ==========================================
 echo.
-findstr /C:"LOCAL_TEST_ONLY" wrangler.toml >nul
-if not errorlevel 1 (
-  echo [!] 아직 처음설정이 끝나지 않았습니다. 처음설정.bat 을 먼저 눌러 주세요.
-  pause
-  exit /b
-)
-call npx --yes wrangler@4 whoami 2>nul | findstr /C:"logged in" >nul
-if errorlevel 1 (
-  echo     브라우저가 열리면 Cloudflare 에 로그인하고 [Allow] 를 눌러 주세요.
-  call npx --yes wrangler@4 login
-)
-echo 올리는 중...
-call npx --yes wrangler@4 pages deploy public --project-name balgeoum --branch main --commit-dirty=true
+echo   이제 이 컴퓨터에서 올리지 않습니다.
+echo   GitHub(tylgit/travel-story)에 올라가면 자동으로 사이트에 올라갑니다.
 echo.
-if errorlevel 1 (
-  echo [!] 올리지 못했습니다. 이 창을 사진 찍어 Claude 에게 보여 주세요.
-) else (
-  echo 완료! https://walk.presencewalk.com 에서 확인하세요.
-)
+echo   진행 상황: https://github.com/tylgit/travel-story/actions
+echo   사이트:    https://walk.presencewalk.com
+echo.
+echo   (예전 방식으로 이 폴더를 올리면, 더 새로운 사이트를
+echo    옛 파일로 덮을 수 있어서 막아 두었습니다.)
 echo.
 pause
