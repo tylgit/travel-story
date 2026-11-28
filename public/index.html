@@ -10,10 +10,10 @@
 <meta name="apple-mobile-web-app-title" content="발걸음">
 <meta name="robots" content="noindex, nofollow">
 <title>발걸음 이야기</title>
-<link rel="manifest" href="manifest.json?v=16">
-<link rel="icon" href="icons/icon-192.png?v=16">
-<link rel="apple-touch-icon" href="icons/icon-192.png?v=16">
-<link rel="stylesheet" href="vendor/fonts/fonts.css?v=16">
+<link rel="manifest" href="manifest.json?v=17">
+<link rel="icon" href="icons/icon-192.png?v=17">
+<link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=17">
 <style>
 /* 2판 디자인: 중립 바탕 + 화면마다 해야 할 일 한 곳만 테라코타. 아이콘은 진행자가 Gemini로 만든 3D 그림 */
 :root{--bg:#F4F3F1;--card:#FFFFFF;--ink:#16171C;--ink2:#4A4C55;--line:#E6E3DE;--chip:#EEEBE6;
@@ -55,6 +55,8 @@ h2{font-size:26px;font-weight:700;margin:28px 2px 6px}
 .micbtn{min-height:54px;margin-top:8px;font-size:19px}
 .micbtn img{width:32px;height:32px}
 .micbtn.on{background:#AD4F35;border-color:#AD4F35;color:#fff;animation:breathe 1.6s ease-in-out infinite}
+html.i18n-wait body{visibility:hidden}
+.langbtn{display:block;margin:0 0 10px auto;min-height:46px;padding:6px 16px;border:2px solid var(--line);border-radius:23px;background:var(--card);font-size:18px}
 .btn2{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:10px 0 0;padding:8px 16px;border:2px solid var(--line);border-radius:16px;background:var(--card);font-size:20px}
 .btn2:active{background:#F1EEE9}
 .btn2 .ic{width:34px;height:34px}
@@ -196,6 +198,8 @@ a.btn2{text-decoration:none;color:var(--ink)}
   .line1,.bph{break-inside:avoid}
 }
 </style>
+<script src="i18n_en.js?v=17"></script>
+<script src="i18n.js?v=17"></script>
 </head>
 <body>
 <div class="wrap">
@@ -203,6 +207,7 @@ a.btn2{text-decoration:none;color:var(--ink)}
 <!-- 처음: 여행 번호 -->
 <!-- 소개 (번호 없이 처음 온 사람) -->
 <section id="viewIntro" class="hidden">
+  <button class="langbtn" translate="no" onclick="setLang(SS_LANG==='en'?'ko':'en')">🌐 <span class="langname"></span></button>
   <div class="head"><div class="logo"><img class="gi" src="icons/3d/feet.png" alt=""></div><h1 class="emb">발걸음 이야기</h1></div>
   <p class="intro-lead">여행하며 보고 느낀 것을 <b>말로</b> 남기면,<br>나중에 <b>책</b>과 <b>영상</b>이 됩니다.</p>
   <div class="feat">
@@ -243,6 +248,7 @@ a.btn2{text-decoration:none;color:var(--ink)}
 </section>
 
 <section id="viewLock" class="hidden">
+  <button class="langbtn" translate="no" onclick="setLang(SS_LANG==='en'?'ko':'en')">🌐 <span class="langname"></span></button>
   <button id="btnLockBack" class="btn2 hidden" style="justify-content:flex-start;margin:0 0 12px">◀ 돌아가기 <small id="lockBackWho" style="color:var(--ink2);margin-left:6px"></small></button>
   <div class="head"><div class="logo"><img class="gi" src="icons/3d/feet.png" alt=""></div><h1 class="emb">발걸음 이야기</h1></div>
   <p class="sub" style="margin:10px 2px 0">여행하며 보고 느낀 것을 말로 남기는 곳</p>
@@ -276,7 +282,8 @@ a.btn2{text-decoration:none;color:var(--ink)}
   <button class="btn2" id="btnFb"><span class="ic"><img class="gi" src="icons/3d/pencil.png" alt=""></span>고칠 점 알리기</button>
   <button class="btn2 hidden" id="btnUsers">친구 번호 관리 (진행자만)</button>
   <button class="btn2 hidden" id="btnFbList">친구들이 보낸 고칠 점 보기</button>
-  <div class="ver">앱 버전: 2026-11-28 (16판 · 말로 넣기는 OpenAI로)<br><a href="#" id="btnOut">다른 번호로 들어가기</a><br>장소 이름: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자</div>
+  <button class="langbtn" translate="no" onclick="setLang(SS_LANG==='en'?'ko':'en')">🌐 <span class="langname"></span></button>
+  <div class="ver">앱 버전: 2026-11-28 (17판 · English)<br><a href="#" id="btnOut">다른 번호로 들어가기</a><br>장소 이름: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자</div>
 </section>
 </div>
 
@@ -308,7 +315,8 @@ a.btn2{text-decoration:none;color:var(--ink)}
   <div class="bar"><button id="btnBookBack">◀ 돌아가기</button><span id="bookInfo">책 미리보기</span></div>
   <div class="pages">
     <div class="fromday noprint"><span>어느 책</span><select id="bookFrom"></select></div>
-    <div id="bookPages"></div>
+    <div class="fromday noprint"><span>책 언어</span><select id="bookLang" translate="no"><option value="ko">한국어</option><option value="en">English</option></select></div>
+    <div id="bookPages" translate="no"></div>
     <button id="btnPrint" class="act wide noprint"><img src="icons/3d/printer.png" alt="">PDF로 저장 · 인쇄</button>
     <p class="sub noprint" id="pdfTip" style="text-align:center">인쇄 창에서 「PDF로 저장」을 고르면 편지지 크기 PDF가 됩니다.<br>사진은 이야기 카드의 「사진」 버튼으로 붙입니다.</p>
   </div>
@@ -343,8 +351,20 @@ a.btn2{text-decoration:none;color:var(--ink)}
 <div id="sheet" class="sheet hidden"><div class="in" id="sheetIn"></div></div>
 
 <script>
+// ---------- 언어 (17판) ----------
+const EN = window.SS_LANG === "en";                 // 화면 언어
+const trEn = s => (window.trEn ? window.trEn(s) : s);
+const tU = k => EN ? trEn(k) : k;                    // 화면 언어로 (translate="no" 안쪽에서)
+const bookEN = () => (localStorage.getItem("walk_booklang") || (EN ? "en" : "ko")) === "en";   // 책·영상 언어
+const MON_E = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WD_E = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function dayLabelX(day, en) { const [y, m, d] = day.split("-").map(Number); const w = new Date(y, m - 1, d).getDay(); return en ? `${WD_E[w]}, ${MON_E[m - 1].slice(0, 3)} ${d}` : `${m}월 ${d}일 (${"일월화수목금토"[w]})`; }
+function ampmX(t, en) { const [h, m] = t.split(":").map(Number); const hm = ((h % 12) || 12) + ":" + String(m).padStart(2, "0"); return en ? hm + (h < 12 ? " AM" : " PM") : (h < 12 ? "오전 " : "오후 ") + hm; }
+function monthNameX(m, en) { const [y, mm] = m.split("-").map(Number); return en ? `${MON_E[mm - 1]} ${y} Diary` : `${y}년 ${mm}월 일기`; }
+const enOf = e => { const w = e.fix || e.text || e.typed || ""; return e.en && e.enSrc === w ? e.en : w; };   // 영어 책: 옮긴 글 (없으면 원래 글)
+const tripNameB = (t, en) => en && t.en && t.enSrc === t.name ? t.en : t.name;
 
-const VER = 16;
+const VER = 17;
 const $ = id => document.getElementById(id);
 const KIND = { moment: "지금 이야기", dayend: "오늘 마무리", opening: "여는 말", closing: "맺는 말", note: "글로 남김" };
 const HINTS = ["무엇이 보이세요?", "무슨 소리가 들리세요?", "어떤 냄새가 나세요?", "지금 날씨와 바람은 어떤가요?",
@@ -403,7 +423,7 @@ function nextTrip(T) { const td = dayOf(new Date()); return T.find(x => x.start 
 function viewId(T) { const v = localStorage.getItem("viewTrip"); if (v !== null && (v === "" || /^d:\d{4}-\d{2}$/.test(v) || T.some(x => x.id === v))) return v; return curTrip(T)?.id || ""; }
 // 일상은 달마다 일기 한 권: 책 번호 "d:2026-11"
 const thisMonth = () => dayOf(new Date()).slice(0, 7);
-const monthName = m => { const [y, mm] = m.split("-").map(Number); return `${y}년 ${mm}월 일기`; };
+const monthName = m => monthNameX(m, EN);
 function inBook(e, T, b) { const t = tripOf(e, T); if (b.startsWith("d:")) return t === "" && e.localDay.startsWith(b.slice(2)); return t === b; }
 const bookId = (vid) => vid === "" ? "d:" + thisMonth() : vid;   // 책·영상은 일상이면 이번 달 일기
 function tripIdForNew(kind, T) {
@@ -430,7 +450,7 @@ function setMe(j) {
   localStorage.setItem("walkUid", j.uid || ""); localStorage.setItem("walkName", j.name || ""); localStorage.setItem("walkOwner", j.owner ? "1" : "0");
 }
 async function api(path, opt = {}, c = code()) {
-  const r = await fetch("/api/" + path, { ...opt, headers: { "x-code": c, ...(opt.headers || {}) } });
+  const r = await fetch("/api/" + path, { ...opt, headers: { "x-code": c, "x-lang": EN ? "en" : "ko", ...(opt.headers || {}) } });
   let j = {}; try { j = await r.json(); } catch (e) {}
   if (!r.ok) throw Object.assign(new Error(j.error || ("오류 " + r.status)), { status: r.status });
   return j;
@@ -441,8 +461,8 @@ const pad = n => String(n).padStart(2, "0");
 const dayOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const timeOf = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const WD = "일월화수목금토";
-function dayLabel(day) { const [y, m, d] = day.split("-").map(Number); const w = new Date(y, m - 1, d).getDay(); return `${m}월 ${d}일 (${WD[w]})`; }
-function ampm(t) { const [h, m] = t.split(":").map(Number); return (h < 12 ? "오전 " : "오후 ") + ((h % 12) || 12) + ":" + pad(m); }
+function dayLabel(day) { return dayLabelX(day, EN); }
+function ampm(t) { return ampmX(t, EN); }
 const newId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
 
 // ---------- 화면 ----------
@@ -494,6 +514,7 @@ async function render() {
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const IC = n => `<img src="icons/3d/${n}.png" alt="">`;
+document.querySelectorAll(".langname").forEach(x => x.textContent = EN ? "한국어로 보기" : "English");
 
 // ---------- 모든 입력 칸을 목소리로 ----------
 // 번호로 들어온 뒤: 녹음해서 OpenAI 받아쓰기 (자서전 앱과 같음)
@@ -514,7 +535,7 @@ async function micGo(el, b) {
   if (MIC) { const m = MIC; MIC = null; m.stop(); if (m.b === b) return; }
   const useServer = !!code() && !!window.MediaRecorder && !!navigator.mediaDevices?.getUserMedia;
   if (!useServer && SR) {
-    const r = new SR(); r.lang = "ko-KR"; r.interimResults = false; r.continuous = el.tagName === "TEXTAREA"; r.maxAlternatives = 1;
+    const r = new SR(); r.lang = EN ? "en-US" : "ko-KR"; r.interimResults = false; r.continuous = el.tagName === "TEXTAREA"; r.maxAlternatives = 1;
     let got = "";
     r.onresult = ev => { for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) got += ev.results[i][0].transcript + " "; };
     r.onerror = ev => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") toast("마이크를 허용해 주세요"); else if (ev.error !== "no-speech" && ev.error !== "aborted") toast("잘 듣지 못했어요. 다시 눌러 주세요"); };
@@ -558,7 +579,7 @@ function card(e) {
   const c = document.createElement("div"); c.className = "card" + (e.hidden ? " hid" : ""); c.id = "c-" + e.id;
   const place = e.place?.short ? e.place.short : (e.lat != null ? "위치 저장됨" : "위치 없음");
   const shown = e.fix || e.text || e.typed || "";
-  const txt = shown ? `<p class="txt">${esc(shown)}</p>` : `<p class="txt dim">${e.synced ? (e.sttError ? "글로 바꾸지 못했어요. 목소리는 잘 보관되어 있어요." : "글로 바꾸는 중…") : "인터넷이 되면 글로 바꿔 드려요."}</p>`;
+  const txt = shown ? `<p class="txt" translate="no">${esc(shown)}</p>` : `<p class="txt dim">${e.synced ? (e.sttError ? "글로 바꾸지 못했어요. 목소리는 잘 보관되어 있어요." : "글로 바꾸는 중…") : "인터넷이 되면 글로 바꿔 드려요."}</p>`;
   c.innerHTML = `<div class="meta"><b>${esc(ampm(e.localTime))}</b><span class="badge">${esc(KIND[e.kind] || "")}</span><span class="badge">${statusOf(e)}</span></div>
     <div class="meta" style="margin-top:4px">${IC("pin")}${esc(place)}${e.sec ? " · " + Math.max(1, Math.round(e.sec)) + "초" : ""}</div>${txt}
     ${(PH[e.id] || []).length ? `<div class="ph">${PH[e.id].sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0)).map(p => `<button data-k="${p.key}" class="${p.removed ? "out" : ""}"><img alt="">${p.kind === "video" ? `<span class="vid">▶</span>` : (p.synced ? "" : `<span class="up">휴대폰에만</span>`)}</button>`).join("")}</div>` : ""}
@@ -825,7 +846,7 @@ $("btnSignupGo").onclick = async () => {
   try { const j = await api("check", {}, SU.code); setMe(j); localStorage.setItem("walkCode", SU.code); localStorage.removeItem("viewTrip"); location.reload(); }
   catch (x) { alert("들어가지 못했어요. 번호 화면에서 " + SU.code + " 를 넣어 주세요."); }
 };
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=16").catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=17").catch(() => {});
 setInterval(() => { if (!document.hidden) sync(); }, 60000);
 
 // ---------- 사진 ----------
@@ -1052,7 +1073,7 @@ async function openFbList() {
   $("fbX2").onclick = closeSheet;
   try {
     const j = await api("feedback");
-    $("fbList").innerHTML = j.items.length ? j.items.map(i => `<div class="card"><div class="meta"><b>${esc(i.name || "이름 없음")}</b><span>${esc(new Date(i.at).toLocaleString("ko-KR"))}</span><span class="badge">${esc(i.ver)}</span></div>${i.text ? `<p class="txt">${esc(i.text)}</p>` : ""}${i.audioKey ? `<p class="txt">🎙 ${esc(i.voiceText || (i.sttError ? "(글로 바꾸지 못했어요 — 들어 보세요)" : "(목소리)"))}</p><div class="acts"><button data-fba="${esc(i.audioKey)}">${IC("play")}<span>듣기 (${i.sec || 0}초)</span></button></div>` : ""}<div class="meta">${esc((i.device || "").split(" || ")[0])} · ${esc(i.screen)}</div></div>`).join("") : "아직 없습니다.";
+    $("fbList").innerHTML = j.items.length ? j.items.map(i => `<div class="card"><div class="meta"><b>${esc(i.name || "이름 없음")}</b><span>${esc(new Date(i.at).toLocaleString(EN ? "en-US" : "ko-KR"))}</span><span class="badge">${esc(i.ver)}</span></div>${i.text ? `<p class="txt" translate="no">${esc(i.text)}</p>` : ""}${i.audioKey ? `<p class="txt" translate="no">🎙 ${esc(i.voiceText || (i.sttError ? "(글로 바꾸지 못했어요 — 들어 보세요)" : "(목소리)"))}</p><div class="acts"><button data-fba="${esc(i.audioKey)}">${IC("play")}<span>듣기 (${i.sec || 0}초)</span></button></div>` : ""}<div class="meta">${esc((i.device || "").split(" || ")[0])} · ${esc(i.screen)}</div></div>`).join("") : "아직 없습니다.";
     $("fbList").querySelectorAll("button[data-fba]").forEach(b => b.onclick = async () => {
       const lab = b.querySelector("span");
       if (player && !player.paused && player._k === b.dataset.fba) { player.pause(); lab.textContent = "듣기"; return; }
@@ -1221,19 +1242,45 @@ $("btnNewTrip").onclick = () => tripSheet(null);
 
 // ---------- 책 미리보기 (사진 없이 글과 장소만) ----------
 const ORD = ["첫째", "둘째", "셋째", "넷째", "다섯째", "여섯째", "일곱째", "여덟째", "아홉째", "열째", "열한째", "열두째", "열셋째", "열넷째"];
-const ordDay = n => (ORD[n] || (n + 1) + "일째") + (ORD[n] ? " 날" : "");
+function ordDayX(n, en) { return en ? `Day ${n + 1}` : (ORD[n] || (n + 1) + "일째") + (ORD[n] ? " 날" : ""); }
+const ordDay = n => ordDayX(n, EN);
 const words = e => e.fix || e.text || e.typed || "";
 async function openBook() {
   $("viewBook").classList.remove("hidden"); $("viewBook").scrollTop = 0;
   await buildBook();
 }
+// 영어 책: 아직 옮기지 않은 이야기(와 여행 이름)를 OpenAI로 옮김. 고친 글이 있으면 고친 글. 한 번 옮긴 것은 다시 옮기지 않음.
+async function ensureEn(list, vt) {
+  const need = list.filter(e => { const w = e.fix || e.text || e.typed || ""; return w.trim() && /[가-힣]/.test(w) && !(e.en && e.enSrc === w); });
+  const tripNeed = vt && /[가-힣]/.test(vt.name) && !(vt.en && vt.enSrc === vt.name);
+  if (!need.length && !tripNeed) return;
+  if (!navigator.onLine) { toast(tU("인터넷이 되면 영어로 옮겨 드려요")); return; }
+  const items = need.map(e => ({ id: e.id, text: e.fix || e.text || e.typed })); if (tripNeed) items.push({ id: "trip:" + vt.id, text: vt.name });
+  let done = 0;
+  for (let i = 0; i < items.length; i += 20) {
+    $("bookPages").innerHTML = `<div class="page"><p class="sub">${tU("영어로 옮기는 중…")} ${done}/${items.length}</p></div>`;
+    try {
+      const j = await api("translate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: items.slice(i, i + 20) }) });
+      for (const r of j.items) {
+        if (r.id.startsWith("trip:")) { vt.en = r.en; vt.enSrc = r.src; vt.dirty = true; await putT(vt); syncTrips().catch(() => {}); continue; }
+        const e = list.find(x => x.id === r.id); if (e) { e.en = r.en; e.enSrc = r.src; await putE(e); }
+      }
+      done += j.items.length;
+    } catch (x) { toast(tU("영어로 옮기지 못했어요") + ": " + x.message); return; }
+  }
+}
+$("bookLang").onchange = () => { localStorage.setItem("walk_booklang", $("bookLang").value); buildBook(); };
 async function buildBook() {
+  const be = bookEN(), S = k => be ? trEn(k) : k;   // 책에 들어가는 말은 「책 언어」로
+  const dayLabel = d => dayLabelX(d, be), ampm = t => ampmX(t, be), ordDay = n => ordDayX(n, be), monthName = m => monthNameX(m, be), words = e => be ? enOf(e) : (e.fix || e.text || e.typed || "");
+  $("bookLang").value = be ? "en" : "ko";
   const T = await loadTrips(), vid = bookId(viewId(T)), vt = T.find(x => x.id === vid), diary = vid.startsWith("d:");
   const sel = $("bookFrom"), AE = await allE();
   const months = [...new Set([thisMonth(), vid.startsWith("d:") ? vid.slice(2) : thisMonth(), ...AE.filter(e => tripOf(e, T) === "").map(e => e.localDay.slice(0, 7))])].sort().reverse();
-  sel.innerHTML = [...T].reverse().map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("") + months.map(m => `<option value="d:${m}">${esc(monthName(m))}</option>`).join("");
+  sel.innerHTML = [...T].reverse().map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("") + months.map(m => `<option value="d:${m}">${esc(monthNameX(m, EN))}</option>`).join("");
   sel.value = vid;
   const all = AE.filter(e => !e.hidden && inBook(e, T, vid)).sort((a, b) => a.createdAt - b.createdAt);
+  if (be) await ensureEn(all, vt);
   const inTrip = [...new Set(all.filter(e => e.kind !== "opening" && e.kind !== "closing").map(e => e.localDay))].sort();
   const from = "";
   const moments = all.filter(e => e.kind !== "opening" && e.kind !== "closing");
@@ -1245,12 +1292,12 @@ async function buildBook() {
   const range = inTrip.length ? (inTrip.length > 1 ? `${dayLabel(inTrip[0])} ~ ${dayLabel(inTrip[inTrip.length - 1])}` : dayLabel(inTrip[0])) : "";
   const PB = {}; for (const p of await allP()) if (!p.removed && p.kind !== "video") (PB[p.entryId] ||= []).push(p);
   const P = [];
-  P.push(`<div class="page cover"><div class="ic"><img class="gi" src="icons/3d/feet.png" alt=""></div><h3 class="emb">발걸음 이야기</h3>
-    <div class="s">${esc(vt ? vt.name : diary ? monthName(vid.slice(2)) : (cities.join(" · ") || "일상"))}</div><div class="d">${esc(range)}</div>
-    <div class="st"><span>이야기 ${moments.length + opening.length + closing.length}</span><span>사진 ${Object.entries(PB).filter(([k]) => all.some(e => e.id === k)).reduce((a, [, v]) => a + v.length, 0)}장</span><span>장소 ${places.length}곳</span><span>목소리 ${Math.max(0, Math.round(secs / 60))}분</span></div></div>`);
+  P.push(`<div class="page cover"><div class="ic"><img class="gi" src="icons/3d/feet.png" alt=""></div><h3 class="emb">${S("발걸음 이야기")}</h3>
+    <div class="s">${esc(vt ? tripNameB(vt, be) : diary ? monthName(vid.slice(2)) : (cities.join(" · ") || S("일상")))}</div><div class="d">${esc(range)}</div>
+    <div class="st"><span>${S("이야기 " + (moments.length + opening.length + closing.length))}</span><span>${S("사진 " + Object.entries(PB).filter(([k]) => all.some(e => e.id === k)).reduce((a, [, v]) => a + v.length, 0) + "장")}</span><span>${S("장소 " + places.length + "곳")}</span><span>${S("목소리 " + Math.max(0, Math.round(secs / 60)) + "분")}</span></div></div>`);
   const phs = e => { const a = (PB[e.id] || []).sort((x, y) => (x.addedAt || 0) - (y.addedAt || 0)); return a.length ? `<div class="bph ${a.length === 1 ? "one" : ""}">${a.map(p => `<span data-k="${p.key}"><img alt=""></span>`).join("")}</div>` : ""; };
-  const mo = e => { const w = words(e); return `<div class="mo"><div class="w">${esc(ampm(e.localTime))}${e.place?.short ? " · " + esc(e.place.short) : ""}</div>${phs(e)}${w ? `<p>${esc(w)}</p>` : `<p class="dim">(아직 글로 바뀌기 전 — 목소리는 보관되어 있어요)</p>`}</div>`; };
-  if (opening.length) P.push(`<div class="page"><h3 class="chap emb">여는 말<small>떠나기 전</small></h3>${opening.map(mo).join("")}</div>`);
+  const mo = e => { const w = words(e); return `<div class="mo"><div class="w">${esc(ampm(e.localTime))}${e.place?.short ? " · " + esc(e.place.short) : ""}</div>${phs(e)}${w ? `<p>${esc(w)}</p>` : `<p class="dim">${S("(아직 글로 바뀌기 전 — 목소리는 보관되어 있어요)")}</p>`}</div>`; };
+  if (opening.length) P.push(`<div class="page"><h3 class="chap emb">${S("여는 말")}<small>${S("떠나기 전")}</small></h3>${opening.map(mo).join("")}</div>`);
   inTrip.forEach((d, i) => {
     const es = moments.filter(e => e.localDay === d);
     const main = es.filter(e => e.kind !== "dayend"), ends = es.filter(e => e.kind === "dayend");
@@ -1260,14 +1307,14 @@ async function buildBook() {
     P.push(`<div class="page"><h3 class="chap emb">${vt && di >= 0 ? ordDay(di) : esc(dayLabel(d))}<small>${vt && di >= 0 ? esc(dayLabel(d)) + (area ? " · " : "") : ""}${area ? esc(area) : ""}</small></h3>
       ${ps.length ? `<div class="chips">${ps.map(p => `<span>${esc(p)}</span>`).join("")}</div>` : ""}
       ${main.map(mo).join("")}
-      ${ends.length ? `<div class="line1"><b>오늘의 한 줄</b>${ends.map(e => phs(e) + (words(e) ? `<p>“${esc(words(e))}”</p>` : `<p class="dim">(글로 바뀌기 전)</p>`)).join("")}</div>` : ""}</div>`);
+      ${ends.length ? `<div class="line1"><b>${S("오늘의 한 줄")}</b>${ends.map(e => phs(e) + (words(e) ? `<p>“${esc(words(e))}”</p>` : `<p class="dim">${S("(글로 바뀌기 전)")}</p>`)).join("")}</div>` : ""}</div>`);
   });
-  if (closing.length) P.push(`<div class="page"><h3 class="chap emb">맺는 말<small>돌아와서</small></h3>${closing.map(mo).join("")}</div>`);
+  if (closing.length) P.push(`<div class="page"><h3 class="chap emb">${S("맺는 말")}<small>${S("돌아와서")}</small></h3>${closing.map(mo).join("")}</div>`);
   const empty = P.length === 1, td = dayOf(new Date());
   if (empty) {
     const before = vt && vt.start > td, here = tripIdForNew("moment", T) === vid || (diary && !curTrip(T) && vid === "d:" + thisMonth());
-    P.push(`<div class="page"><p class="sub">${before ? `아직 여행 전입니다.<br>떠나기 전 마음을 「여는 말」로 남기면 이 책의 첫 장이 됩니다.` : here ? "아직 이야기가 없습니다.<br>아래 단추를 눌러 첫 이야기를 남겨 보세요." : "이 책에는 이야기가 없습니다."}</p>
-      ${before || here ? `<button id="btnBookTalk" class="act wide noprint" data-k="${before ? "opening" : "moment"}"><img src="icons/3d/${before ? "case" : "mic"}.png" alt="">${before ? "여는 말 남기기" : "지금 말하기"}</button>` : ""}</div>`);
+    P.push(`<div class="page"><p class="sub">${before ? tU("아직 여행 전입니다.") + "<br>" + tU("떠나기 전 마음을 「여는 말」로 남기면 이 책의 첫 장이 됩니다.") : here ? tU("아직 이야기가 없습니다.") + "<br>" + tU("아래 단추를 눌러 첫 이야기를 남겨 보세요.") : tU("이 책에는 이야기가 없습니다.")}</p>
+      ${before || here ? `<button id="btnBookTalk" class="act wide noprint" data-k="${before ? "opening" : "moment"}"><img src="icons/3d/${before ? "case" : "mic"}.png" alt="">${tU(before ? "여는 말 남기기" : "지금 말하기")}</button>` : ""}</div>`);
   }
   $("btnPrint").classList.toggle("hidden", empty); $("pdfTip").classList.toggle("hidden", empty);
   $("bookPages").innerHTML = P.join("");
@@ -1278,7 +1325,7 @@ async function buildBook() {
 }
 
 </script>
-<script src="vendor/mp4-muxer.js?v=16"></script>
-<script src="video.js?v=16"></script>
+<script src="vendor/mp4-muxer.js?v=17"></script>
+<script src="video.js?v=17"></script>
 </body>
 </html>

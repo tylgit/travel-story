@@ -9,6 +9,7 @@
 //   fail:<ip>        : 번호 틀린 횟수 (1시간)
 // 원칙: 받아쓴 원래 글(text)과 원래 목소리는 덮어쓰지 않는다. 고친 글은 fix에 따로. 사람끼리 기록이 섞이지 않는다.
 import { transcribe, spent, STT } from "../../lib/stt.js";
+import { translate } from "../../lib/tr.js";
 
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const err = (m, s = 400) => J({ ok: false, error: m }, s);
@@ -80,7 +81,8 @@ async function addEntry(req, env, ctx) {
       await kv.put(K(ctx, "a:" + e.id), buf, { metadata: { mime: e.mime || audio.type } });
       e.hasAudio = true;
       // 쓰기 횟수 아끼기: 받아쓰기를 먼저 하고 목록은 한 번만 저장
-      try { const r = await transcribe(env, kv, buf, e.mime || audio.type, e.sec, K(ctx, ""), capOf(env, ctx)); e.text = r.text; e.rawText = r.raw; e.sttModel = r.model; }
+      e.lang = ctx.lang;
+      try { const r = await transcribe(env, kv, buf, e.mime || audio.type, e.sec, K(ctx, ""), capOf(env, ctx), e.lang); e.text = r.text; e.rawText = r.raw; e.sttModel = r.model; }
       catch (x) { e.sttError = x.message; }
     }
     e.place = await placeName(e.lat, e.lon);
@@ -100,7 +102,8 @@ async function doStt(env, ctx, id) {
   const { value, metadata } = await kv.getWithMetadata(K(ctx, "a:" + id), "arrayBuffer");
   if (!value) return { ok: false, error: "목소리 파일이 없습니다." };
   let res, sttError = null;
-  try { res = await transcribe(env, kv, value, metadata?.mime, (await getIndex(kv, ctx)).find(x => x.id === id)?.sec, K(ctx, ""), capOf(env, ctx)); }
+  const it = (await getIndex(kv, ctx)).find(x => x.id === id);
+  try { res = await transcribe(env, kv, value, metadata?.mime, it?.sec, K(ctx, ""), capOf(env, ctx), it?.lang || ctx.lang); }
   catch (e) { sttError = e.message; }
   const list = await getIndex(kv, ctx), e = list.find(x => x.id === id);
   if (!e) return { ok: false };
@@ -154,7 +157,7 @@ async function putTrip(env, ctx, t) {
   const list = await getTrips(env.WALK, ctx), day = /^\d{4}-\d{2}-\d{2}$/;
   const clean = { id: t.id, name: String(t.name || "").trim().slice(0, 40) || "여행",
     start: day.test(t.start || "") ? t.start : new Date().toISOString().slice(0, 10),
-    end: day.test(t.end || "") ? t.end : "", created: Number(t.created) || Date.now(), removed: !!t.removed, closed: !!t.closed, updated: Date.now() };
+    end: day.test(t.end || "") ? t.end : "", created: Number(t.created) || Date.now(), removed: !!t.removed, closed: !!t.closed, en: String(t.en || "").slice(0, 80), enSrc: String(t.enSrc || "").slice(0, 40), updated: Date.now() };
   const i = list.findIndex(x => x.id === clean.id);
   if (i >= 0) list[i] = { ...list[i], ...clean }; else list.push(clean);
   list.sort((a, b) => a.start.localeCompare(b.start));
@@ -182,7 +185,7 @@ async function addFeedback(req, env, ctx) {
     item.audioKey = "fba:" + key.slice(3);
     await env.WALK.put(item.audioKey, buf, { metadata: { mime } });
     item.sec = Number(b.sec) || 0;
-    try { const r = await transcribe(env, env.WALK, buf, mime, item.sec, K(ctx, ""), capOf(env, ctx)); item.voiceText = r.text; }
+    try { const r = await transcribe(env, env.WALK, buf, mime, item.sec, K(ctx, ""), capOf(env, ctx), ctx.lang); item.voiceText = r.text; }
     catch (x) { item.voiceText = ""; item.sttError = x.message; }
   }
   await env.WALK.put(key, JSON.stringify(item));
@@ -268,10 +271,11 @@ export async function onRequest({ request: req, env, params }) {
   const parts = [].concat(params.route || []);
   const path = parts.join("/"), method = req.method;
   if (!env.WALK) return err("저장소(KV)가 연결되지 않았습니다.", 503);
-  if (path === "ping") return J({ ok: true, ver: 16 });
+  if (path === "ping") return J({ ok: true, ver: 17 });
   if (path === "signup" && method === "POST") return await signup(req, env);
   if (path === "signup" && method === "GET") { const v = await getInvite(env); return J({ ok: true, open: !!v.open }); }   // 번호 없이 (초대 열쇠로)
   const g = await gate(req, env); if (g.res) return g.res;
+  g.ctx.lang = req.headers.get("x-lang") === "en" ? "en" : "ko";   // 받아쓰기 말 (화면 언어)
   const ctx = g.ctx;
   try {
     if (path === "check") return J({ ok: true, sttReady: !!env.OPENAI_API_KEY, name: ctx.name, owner: ctx.owner, uid: ctx.uid });
@@ -291,11 +295,23 @@ export async function onRequest({ request: req, env, params }) {
       if (!value) return err("목소리 파일이 없습니다.", 404);
       return new Response(value, { headers: { "content-type": String(metadata?.mime || "audio/webm").split(";")[0], "cache-control": "private, max-age=86400" } });
     }
+    if (path === "translate" && method === "POST") {   // 이야기 → 영어 (영어 책). 고친 글이 있으면 고친 글을 옮김
+      const b = await req.json().catch(() => ({})), items = (Array.isArray(b.items) ? b.items : []).slice(0, 30)
+        .map(x => ({ id: String(x.id || ""), text: String(x.text || "").slice(0, 3000) })).filter(x => x.id && x.text.trim());
+      if (!items.length) return J({ ok: true, items: [] });
+      let out; try { out = await translate(env, env.WALK, items.map(x => x.text), K(ctx, ""), capOf(env, ctx)); }
+      catch (x) { return err(x.message, x.status || 502); }
+      const res = items.map((x, i) => ({ id: x.id, src: x.text, en: out[i] }));
+      const list = await getIndex(env.WALK, ctx); let ch = false;
+      for (const r of res) { const e = list.find(y => y.id === r.id); if (e) { e.en = r.en; e.enSrc = r.src; ch = true; } }
+      if (ch) await putIndex(env.WALK, ctx, list);
+      return J({ ok: true, items: res });
+    }
     if (path === "dictate" && method === "POST") {   // 칸에 넣을 말 → 글 (보관하지 않음)
       const buf = await req.arrayBuffer();
       if (!buf.byteLength || buf.byteLength > 3_000_000) return err("녹음이 너무 길거나 비었습니다.", 413);
       const sec = Math.min(60, Math.max(1, Number(req.headers.get("x-sec")) || 10));
-      try { const r = await transcribe(env, env.WALK, buf, req.headers.get("content-type") || "audio/webm", sec, K(ctx, ""), capOf(env, ctx)); return J({ ok: true, text: r.text }); }
+      try { const r = await transcribe(env, env.WALK, buf, req.headers.get("content-type") || "audio/webm", sec, K(ctx, ""), capOf(env, ctx), ctx.lang); return J({ ok: true, text: r.text }); }
       catch (x) { return err(x.message, x.status || 502); }
     }
     if (path === "usage") { const s = await spent(env.WALK, K(ctx, "")); return J({ ok: true, usd: Math.round(s.usd * 100) / 100, calls: s.calls, cap: capOf(env, ctx) }); }

@@ -61,8 +61,13 @@ function subChunks(text, maxLen) {   // 자막: 문장 → 너무 길면 쉼표�
 }
 
 async function buildPlan(dayVal, ac) {
+  // 영상 글자도 「책 언어」로 (17판)
+  const be = bookEN(), S = k => be ? trEn(k) : k;
+  const dayLabel = d => dayLabelX(d, be), ampm = t => ampmX(t, be), ordDay = n => ordDayX(n, be), words = e => be ? enOf(e) : (e.fix || e.text || e.typed || "");
   const T = await loadTrips(), vid = bookId(viewId(T)), vt = T.find(x => x.id === vid);
   const all = (await allE()).filter(e => !e.hidden && inBook(e, T, vid)).sort((a, b) => a.createdAt - b.createdAt);
+  if (be) await ensureEn(all, vt);
+  VID.en = be;
   const tripDays = [...new Set(all.filter(e => e.kind !== "opening" && e.kind !== "closing").map(e => e.localDay))].sort();
   const whole = dayVal === "all";
   const useDays = whole ? tripDays : [dayVal];
@@ -84,11 +89,11 @@ async function buildPlan(dayVal, ac) {
   const cities = [...new Set(es.map(e => e.place?.city).filter(Boolean))];
   const dayIdx = whole || !vt ? -1 : daysBetween(vt.start, dayVal);
   segs.push({ type: "title", dur: 3.2,
-    title: whole ? (vt ? vt.name : "발걸음 이야기") : (dayIdx >= 0 ? ordDay(dayIdx) : dayLabel(dayVal)),
-    sub: whole ? (vt ? `${dayLabel(tripDays[0])} ~ ${dayLabel(tripDays[tripDays.length - 1])}` : (cities.slice(0, 3).join(" · ") || "일상")) : `${dayLabel(dayVal)}${cities.length ? " · " + cities.slice(0, 2).join(", ") : ""}` });
+    title: whole ? (vt ? tripNameB(vt, be) : S("발걸음 이야기")) : (dayIdx >= 0 ? ordDay(dayIdx) : dayLabel(dayVal)),
+    sub: whole ? (vt ? `${dayLabel(tripDays[0])} ~ ${dayLabel(tripDays[tripDays.length - 1])}` : (cities.slice(0, 3).join(" · ") || S("일상"))) : `${dayLabel(dayVal)}${cities.length ? " · " + cities.slice(0, 2).join(", ") : ""}` });
   const cap = whole ? 15 : 120;   // 전체 영상은 이야기마다 15초까지
   for (const e of es) {
-    const label = `${e.kind === "opening" ? "여는 말" : e.kind === "closing" ? "맺는 말" : e.kind === "dayend" ? "오늘의 한 줄" : ampm(e.localTime)}${e.place?.short ? " · " + e.place.short : ""}`;
+    const label = `${e.kind === "opening" ? S("여는 말") : e.kind === "closing" ? S("맺는 말") : e.kind === "dayend" ? S("오늘의 한 줄") : ampm(e.localTime)}${e.place?.short ? " · " + e.place.short : ""}`;
     const imgs = [];
     VID.stage = "photos " + e.id; for (const p of photos.filter(p => p.entryId === e.id)) { const b = await photoBlob(p); if (b) try { imgs.push(await createImageBitmap(b)); } catch (x) {} }
     const vids = media.filter(p => p.kind === "video" && p.entryId === e.id && p.blob).map(p => p.blob);
@@ -107,7 +112,7 @@ async function buildPlan(dayVal, ac) {
       if (v.duration > 0) segs.push({ type: "clip", dur: Math.min(6, v.duration), label, video: v, file: f });
     }
   }
-  segs.push({ type: "end", dur: 2.6, title: "발걸음 이야기", sub: whole ? `${dayLabel(tripDays[0])} ~ ${dayLabel(tripDays[tripDays.length - 1])}` : dayLabel(dayVal) });
+  segs.push({ type: "end", dur: 2.6, title: S("발걸음 이야기"), sub: whole ? `${dayLabel(tripDays[0])} ~ ${dayLabel(tripDays[tripDays.length - 1])}` : dayLabel(dayVal) });
   let t = 0; for (const s of segs) { s.start = t; t += s.dur; }
   for (const s of segs) if (s.text) {
     const cs = subChunks(s.text, VID.orient === "v" ? 34 : 44); const tot = cs.reduce((a, c) => a + c.length, 0) || 1;
@@ -157,7 +162,7 @@ function drawFrame(g, W, H, plan, t) {
     // 사진이 없는 이야기: 장소 카드
     if (PIN.complete) g.drawImage(PIN, W / 2 - 70, H * 0.22, 140, 140);
     g.fillStyle = "#16171C"; g.textAlign = "center"; g.font = `700 ${Math.round(48 * F)}px "Noto Sans KR"`;
-    const lines = wrap(g, s.type === "dayend" ? "오늘의 한 줄" : (s.label.split(" · ").slice(1).join(" · ") || s.label), W - 120);
+    const lines = wrap(g, s.type === "dayend" ? (VID.en ? trEn("오늘의 한 줄") : "오늘의 한 줄") : (s.label.split(" · ").slice(1).join(" · ") || s.label), W - 120);
     lines.slice(0, 2).forEach((l, i) => g.fillText(l, W / 2, H * 0.22 + 210 + i * 64));
   }
   // 위쪽 작은 이름표
