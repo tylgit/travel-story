@@ -10,10 +10,10 @@
 <meta name="apple-mobile-web-app-title" content="발걸음">
 <meta name="robots" content="noindex, nofollow">
 <title>발걸음 이야기</title>
-<link rel="manifest" href="manifest.json?v=17">
-<link rel="icon" href="icons/icon-192.png?v=17">
-<link rel="apple-touch-icon" href="icons/icon-192.png?v=17">
-<link rel="stylesheet" href="vendor/fonts/fonts.css?v=17">
+<link rel="manifest" href="manifest.json?v=18">
+<link rel="icon" href="icons/icon-192.png?v=18">
+<link rel="apple-touch-icon" href="icons/icon-192.png?v=18">
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=18">
 <style>
 /* 2판 디자인: 중립 바탕 + 화면마다 해야 할 일 한 곳만 테라코타. 아이콘은 진행자가 Gemini로 만든 3D 그림 */
 :root{--bg:#F4F3F1;--card:#FFFFFF;--ink:#16171C;--ink2:#4A4C55;--line:#E6E3DE;--chip:#EEEBE6;
@@ -198,8 +198,8 @@ a.btn2{text-decoration:none;color:var(--ink)}
   .line1,.bph{break-inside:avoid}
 }
 </style>
-<script src="i18n_en.js?v=17"></script>
-<script src="i18n.js?v=17"></script>
+<script src="i18n_en.js?v=18"></script>
+<script src="i18n.js?v=18"></script>
 </head>
 <body>
 <div class="wrap">
@@ -261,6 +261,7 @@ a.btn2{text-decoration:none;color:var(--ink)}
 
 <!-- 첫 화면 -->
 <section id="viewHome" class="hidden">
+  <button class="langbtn" translate="no" onclick="setLang(SS_LANG==='en'?'ko':'en')">🌐 <span class="langname"></span></button>
   <div class="head"><div class="logo"><img class="gi" src="icons/3d/feet.png" alt=""></div><h1 class="emb">발걸음 이야기</h1></div>
   <div class="today" id="todayLine"></div>
   <button class="tripbar" id="tripBar"><span class="ic"><img class="gi" src="icons/3d/case.png" alt=""></span><span id="tripTxt">일상</span><span class="go">내 책장 ▸</span></button>
@@ -282,8 +283,7 @@ a.btn2{text-decoration:none;color:var(--ink)}
   <button class="btn2" id="btnFb"><span class="ic"><img class="gi" src="icons/3d/pencil.png" alt=""></span>고칠 점 알리기</button>
   <button class="btn2 hidden" id="btnUsers">친구 번호 관리 (진행자만)</button>
   <button class="btn2 hidden" id="btnFbList">친구들이 보낸 고칠 점 보기</button>
-  <button class="langbtn" translate="no" onclick="setLang(SS_LANG==='en'?'ko':'en')">🌐 <span class="langname"></span></button>
-  <div class="ver">앱 버전: 2026-11-28 (17판 · English)<br><a href="#" id="btnOut">다른 번호로 들어가기</a><br>장소 이름: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자</div>
+  <div class="ver">앱 버전: 2026-11-28 (18판 · English 맨 위로)<br><a href="#" id="btnOut">다른 번호로 들어가기</a><br>장소 이름: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자</div>
 </section>
 </div>
 
@@ -846,7 +846,7 @@ $("btnSignupGo").onclick = async () => {
   try { const j = await api("check", {}, SU.code); setMe(j); localStorage.setItem("walkCode", SU.code); localStorage.removeItem("viewTrip"); location.reload(); }
   catch (x) { alert("들어가지 못했어요. 번호 화면에서 " + SU.code + " 를 넣어 주세요."); }
 };
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=17").catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=18").catch(() => {});
 setInterval(() => { if (!document.hidden) sync(); }, 60000);
 
 // ---------- 사진 ----------
@@ -1325,7 +1325,7 @@ async function buildBook() {
 }
 
 </script>
-<script src="vendor/mp4-muxer.js?v=17"></script>
-<script src="video.js?v=17"></script>
+<script src="vendor/mp4-muxer.js?v=18"></script>
+<script src="video.js?v=18"></script>
 </body>
 </html>
