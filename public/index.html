@@ -10,10 +10,10 @@
 <meta name="apple-mobile-web-app-title" content="발걸음">
 <meta name="robots" content="noindex, nofollow">
 <title>발걸음 이야기</title>
-<link rel="manifest" href="manifest.json?v=18">
-<link rel="icon" href="icons/icon-192.png?v=18">
-<link rel="apple-touch-icon" href="icons/icon-192.png?v=18">
-<link rel="stylesheet" href="vendor/fonts/fonts.css?v=18">
+<link rel="manifest" href="manifest.json?v=19">
+<link rel="icon" href="icons/icon-192.png?v=19">
+<link rel="apple-touch-icon" href="icons/icon-192.png?v=19">
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=19">
 <style>
 /* 2판 디자인: 중립 바탕 + 화면마다 해야 할 일 한 곳만 테라코타. 아이콘은 진행자가 Gemini로 만든 3D 그림 */
 :root{--bg:#F4F3F1;--card:#FFFFFF;--ink:#16171C;--ink2:#4A4C55;--line:#E6E3DE;--chip:#EEEBE6;
@@ -120,6 +120,10 @@ html.i18n-wait body{visibility:hidden}
 .rec .time{font-size:60px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;text-shadow:0 1px 0 #fff,0 3px 0 #D6D2CA,0 6px 14px rgba(17,18,20,.18)}
 .rec .place{display:flex;align-items:center;justify-content:center;gap:6px;font-size:18px;color:var(--ink2);margin:8px 0}
 .rec .place img{width:28px;height:28px}
+/* 19판: 기록의 위치를 누르면 구글 지도 */
+.maplink{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 10px 0 4px;margin:-6px 0;border-radius:12px;color:#1F5FA8;text-decoration:underline;text-underline-offset:3px}
+.maplink:active{background:#E6EEF8}
+.maplink b{font-size:17px;text-decoration:none}
 .rec .q{margin:8px 0 0;padding:12px 16px;border-radius:18px;background:var(--card);border:2px dashed var(--line);font-size:21px;max-width:440px}
 .rec .grow{flex:1;min-height:12px}
 .rec .wide,.rec .btn2{max-width:480px}
@@ -217,8 +221,8 @@ a.btn2{text-decoration:none;color:var(--ink)}
   .line1,.bph{break-inside:avoid}
 }
 </style>
-<script src="i18n_en.js?v=18"></script>
-<script src="i18n.js?v=18"></script>
+<script src="i18n_en.js?v=19"></script>
+<script src="i18n.js?v=19"></script>
 </head>
 <body>
 <div class="wrap">
@@ -302,7 +306,7 @@ a.btn2{text-decoration:none;color:var(--ink)}
   <button class="btn2" id="btnFb"><span class="ic"><img class="gi" src="icons/3d/pencil.png" alt=""></span>고칠 점 알리기</button>
   <button class="btn2 hidden" id="btnUsers">친구 번호 관리 (진행자만)</button>
   <button class="btn2 hidden" id="btnFbList">친구들이 보낸 고칠 점 보기</button>
-  <div class="ver">앱 버전: 2026-11-28 (18판 · 3D 책장)<br><a href="#" id="btnOut">다른 번호로 들어가기</a><br>장소 이름: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자</div>
+  <div class="ver">앱 버전: 2026-11-28 (19판 · 위치 → 구글 지도)<br><a href="#" id="btnOut">다른 번호로 들어가기</a><br>장소 이름: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자</div>
 </section>
 </div>
 
@@ -383,7 +387,7 @@ function monthNameX(m, en) { const [y, mm] = m.split("-").map(Number); return en
 const enOf = e => { const w = e.fix || e.text || e.typed || ""; return e.en && e.enSrc === w ? e.en : w; };   // 영어 책: 옮긴 글 (없으면 원래 글)
 const tripNameB = (t, en) => en && t.en && t.enSrc === t.name ? t.en : t.name;
 
-const VER = 18;
+const VER = 19;
 const $ = id => document.getElementById(id);
 const KIND = { moment: "지금 이야기", dayend: "오늘 마무리", opening: "여는 말", closing: "맺는 말", note: "글로 남김" };
 const HINTS = ["무엇이 보이세요?", "무슨 소리가 들리세요?", "어떤 냄새가 나세요?", "지금 날씨와 바람은 어떤가요?",
@@ -600,7 +604,7 @@ function card(e) {
   const shown = e.fix || e.text || e.typed || "";
   const txt = shown ? `<p class="txt" translate="no">${esc(shown)}</p>` : `<p class="txt dim">${e.synced ? (e.sttError ? "글로 바꾸지 못했어요. 목소리는 잘 보관되어 있어요." : "글로 바꾸는 중…") : "인터넷이 되면 글로 바꿔 드려요."}</p>`;
   c.innerHTML = `<div class="meta"><b>${esc(ampm(e.localTime))}</b><span class="badge">${esc(KIND[e.kind] || "")}</span><span class="badge">${statusOf(e)}</span></div>
-    <div class="meta" style="margin-top:4px">${IC("pin")}${esc(place)}${e.sec ? " · " + Math.max(1, Math.round(e.sec)) + "초" : ""}</div>${txt}
+    <div class="meta" style="margin-top:4px">${e.lat != null && e.lon != null ? `<a class="maplink" href="https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lon}" target="_blank" rel="noopener">${IC("pin")}<span>${esc(place)}</span><b aria-hidden="true">↗</b></a>` : IC("pin") + esc(place)}${e.sec ? " · " + Math.max(1, Math.round(e.sec)) + "초" : ""}</div>${txt}
     ${(PH[e.id] || []).length ? `<div class="ph">${PH[e.id].sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0)).map(p => `<button data-k="${p.key}" class="${p.removed ? "out" : ""}"><img alt="">${p.kind === "video" ? `<span class="vid">▶</span>` : (p.synced ? "" : `<span class="up">휴대폰에만</span>`)}</button>`).join("")}</div>` : ""}
     <div class="acts">${(e.blob || e.hasAudio) ? `<button data-a="play">${IC("play")}<span>듣기</span></button>` : ""}<button data-a="fix">${IC("pencil")}${shown ? "고치기" : "책 옮기기"}</button>${e.synced && e.sttError ? `<button data-a="stt">↻ 다시 글로</button>` : ""}<button data-a="photo">${IC("camera")}사진·동영상</button><button data-a="hide">${e.hidden ? "다시 넣기" : "책에서 빼기"}</button></div>`;
   c.querySelectorAll("button[data-a]").forEach(b => b.onclick = () => act(e.id, b.dataset.a, b));
@@ -865,7 +869,7 @@ $("btnSignupGo").onclick = async () => {
   try { const j = await api("check", {}, SU.code); setMe(j); localStorage.setItem("walkCode", SU.code); localStorage.removeItem("viewTrip"); location.reload(); }
   catch (x) { alert("들어가지 못했어요. 번호 화면에서 " + SU.code + " 를 넣어 주세요."); }
 };
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=18").catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=19").catch(() => {});
 setInterval(() => { if (!document.hidden) sync(); }, 60000);
 
 // ---------- 사진 ----------
@@ -1345,7 +1349,7 @@ async function buildBook() {
 }
 
 </script>
-<script src="vendor/mp4-muxer.js?v=18"></script>
-<script src="video.js?v=18"></script>
+<script src="vendor/mp4-muxer.js?v=19"></script>
+<script src="video.js?v=19"></script>
 </body>
 </html>
