@@ -12,6 +12,6 @@ jobs:
           T=$(printf %s "$T" | tr -d '[:space:]'); A=$(printf %s "$A" | tr -d '[:space:]')
           case "$T" in *Bearer*) T=$(printf %s "$T" | sed -E 's/.*Bearer//; s/["'"'"']//g');; esac
           echo "== schedules"; curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/balgeoum-mailer/schedules" | jq -c .
-          Q='{"query":"query($a:String!,$s:Time!){viewer{accounts(filter:{accountTag:$a}){workersInvocationsAdaptive(limit:20,filter:{scriptName:\"balgeoum-mailer\",datetime_geq:$s}){sum{requests errors subrequests}dimensions{status datetime scriptName}}}}}","variables":{"a":"'$A'","s":"'$(date -u -d '-40 min' +%Y-%m-%dT%H:%M:%SZ)'"}}'
+          Q='{"query":"query($a:String!,$s:Time!){viewer{accounts(filter:{accountTag:$a}){workersInvocationsAdaptive(limit:20,filter:{datetime_geq:$s}){sum{requests errors subrequests}dimensions{status datetimeHour scriptName}}}}}","variables":{"a":"'$A'","s":"'$(date -u -d '-3 days' +%Y-%m-%dT%H:%M:%SZ)'"}}'
           echo "== invocations"; curl -s -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.cloudflare.com/client/v4/graphql -d "$Q" | jq -c .
           echo "== shalom for comparison"; curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/shalom-mailer/schedules" | jq -c '.success'
