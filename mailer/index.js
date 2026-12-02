@@ -5,7 +5,7 @@ const usd = n => "$" + (Number(n) || 0).toFixed(2);
 const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
 const monthOf = d => d.toISOString().slice(0, 7);
 
-async function weekly(env) {
+async function weekly(env, test = false) {
   const kv = env.WALK, now = new Date(), m = monthOf(now);
   const get = async (k, d) => { try { return (await kv.get(k, "json")) ?? d; } catch (e) { return d; } };
   const zero = { usd: 0, calls: 0 };
@@ -18,7 +18,7 @@ async function weekly(env) {
     if (snap.month === m) week = { usd: all.usd - snap.usd, calls: all.calls - snap.calls };
     else { const prev = await get("all:usage:" + snap.month, zero); week = { usd: prev.usd - snap.usd + all.usd, calls: prev.calls - snap.calls + all.calls }; }
   }
-  await kv.put("mail:week", JSON.stringify({ month: m, usd: all.usd, calls: all.calls, at: now.toISOString() }));
+  if (!test) await kv.put("mail:week", JSON.stringify({ month: m, usd: all.usd, calls: all.calls, at: now.toISOString() }));
 
   // 친구들 (번호는 메일에 쓰지 않음)
   const friends = []; let cursor;
@@ -50,10 +50,10 @@ async function weekly(env) {
     "사이트: https://walk.presencewalk.com",
     "OpenAI 실제 청구액: https://platform.openai.com/usage (자서전 앱과 같은 열쇠라 합쳐서 보입니다)",
   ].join("\n");
-  await env.EMAIL.send({ to: env.TO, from: env.FROM, subject: `👣 발걸음 이야기 주간 비용 — 이번 주 ${week ? usd(week.usd) : "—"} · 이번 달 ${usd(all.usd)}${warn.length ? " ⚠️" : ""}`, text: text.slice(0, 8000) });
+  await env.EMAIL.send({ to: env.TO, from: env.FROM, subject: `${test ? "[시험] " : ""}👣 발걸음 이야기 주간 비용 — 이번 주 ${week ? usd(week.usd) : "—"} · 이번 달 ${usd(all.usd)}${warn.length ? " ⚠️" : ""}`, text: text.slice(0, 8000) });
 }
 
 export default {
   async fetch() { return new Response("no", { status: 405 }); },
-  async scheduled(event, env, ctx) { ctx.waitUntil(weekly(env)); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(weekly(env, event.cron !== "0 13 * * 1")); },
 };
