@@ -1,0 +1,16 @@
+# 임시: 주간 비용 메일 장치가 돌았는지 Cloudflare 기록 보기 (확인 후 지움)
+name: 메일 장치 점검
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          T=$(printf %s "$T" | tr -d '[:space:]'); A=$(printf %s "$A" | tr -d '[:space:]')
+          echo "== schedules"; curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/balgeoum-mailer/schedules" | jq -c .
+          Q='{"query":"query($a:String!,$s:Time!){viewer{accounts(filter:{accountTag:$a}){workersInvocationsAdaptive(limit:20,filter:{scriptName:\"balgeoum-mailer\",datetime_geq:$s}){sum{requests errors subrequests}dimensions{status datetime scriptName}}}}}","variables":{"a":"'$A'","s":"'$(date -u -d '-40 min' +%Y-%m-%dT%H:%M:%SZ)'"}}'
+          echo "== invocations"; curl -s -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.cloudflare.com/client/v4/graphql -d "$Q" | jq -c .
+          echo "== shalom for comparison"; curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/shalom-mailer/schedules" | jq -c '.success'
