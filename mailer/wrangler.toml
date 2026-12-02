@@ -16,7 +16,7 @@ destination_address = "lee.taeyoon@gmail.com"
 
 # 매주 월요일 13:00 UTC (미국 동부 오전 8시 · 리스본 오후 1시) 주간 요약 메일
 [triggers]
-crons = ["0 13 * * 1", "22 5 * * *"]
+crons = ["0 13 * * 1", "50 5 * * *"]
 
 # 사이트와 같은 KV (읽기 + 지난주 합계 한 줄만 씀)
 [[kv_namespaces]]
