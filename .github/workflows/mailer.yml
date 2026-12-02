@@ -1,0 +1,32 @@
+# 주간 비용 메일 장치(balgeoum-mailer)를 Cloudflare에 자동으로 올리기
+# - main 에서 mailer/ 안의 파일이 바뀌면 자동으로 올라감
+# - Actions 화면에서 「Run workflow」로 직접 올릴 수도 있음
+# 열쇠(CLOUDFLARE_API_TOKEN)에 「Workers Scripts: Edit」 권한이 있어야 함
+name: 주간 비용 메일 장치 올리기
+on:
+  push:
+    branches: [main]
+    paths: ["mailer/**"]
+  workflow_dispatch:
+concurrency:
+  group: mailer
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 올리기
+        working-directory: mailer
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          CLOUDFLARE_API_TOKEN=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]'); CLOUDFLARE_ACCOUNT_ID=$(printf %s "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')
+          case "$CLOUDFLARE_API_TOKEN" in *Bearer*) CLOUDFLARE_API_TOKEN=$(printf %s "$CLOUDFLARE_API_TOKEN" | sed -E 's/.*Bearer//; s/["'"'"']//g');; esac
+          export CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
+          if ! npx --yes wrangler@4 deploy; then
+            echo "::error::주간 비용 메일 장치를 올리지 못했습니다. Cloudflare 열쇠에 「Workers Scripts: Edit」 권한이 있는지 확인해 주세요."; exit 1; fi

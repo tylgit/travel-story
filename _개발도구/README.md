@@ -21,3 +21,4 @@
 - 고칠 점 목소리: KV fba:<시각>:<uid>, /api/feedback/audio?k= (진행자만)
 - 여행: KV trips / u:<uid>:trips, 기록 tripId("" = 일상). 휴대폰 IndexedDB "trips". tripOf()가 tripId → 날짜 순으로 찾음
 - 많은 사람 계획: _개발도구/제작노트/많은사람_계획.md
+- 주간 비용 메일: mailer/ (balgeoum-mailer, 매주 월요일 13:00 UTC, KV mail:week = 지난번 합계)
