@@ -10,10 +10,10 @@
 <meta name="apple-mobile-web-app-title" content="발걸음">
 <meta name="robots" content="noindex, nofollow">
 <title>발걸음 이야기</title>
-<link rel="manifest" href="manifest.json?v=20">
-<link rel="icon" href="icons/icon-192.png?v=20">
-<link rel="apple-touch-icon" href="icons/icon-192.png?v=20">
-<link rel="stylesheet" href="vendor/fonts/fonts.css?v=20">
+<link rel="manifest" href="manifest.json?v=21">
+<link rel="icon" href="icons/icon-192.png?v=21">
+<link rel="apple-touch-icon" href="icons/icon-192.png?v=21">
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=21">
 <style>
 /* 2판 디자인: 중립 바탕 + 화면마다 해야 할 일 한 곳만 테라코타. 아이콘은 진행자가 Gemini로 만든 3D 그림 */
 :root{--bg:#F4F3F1;--card:#FFFFFF;--ink:#16171C;--ink2:#4A4C55;--line:#E6E3DE;--chip:#EEEBE6;
@@ -221,8 +221,8 @@ a.btn2{text-decoration:none;color:var(--ink)}
   .line1,.bph{break-inside:avoid}
 }
 </style>
-<script src="i18n_en.js?v=20"></script>
-<script src="i18n.js?v=20"></script>
+<script src="i18n_en.js?v=21"></script>
+<script src="i18n.js?v=21"></script>
 </head>
 <body>
 <div class="wrap">
@@ -869,7 +869,7 @@ $("btnSignupGo").onclick = async () => {
   try { const j = await api("check", {}, SU.code); setMe(j); localStorage.setItem("walkCode", SU.code); localStorage.removeItem("viewTrip"); location.reload(); }
   catch (x) { alert("들어가지 못했어요. 번호 화면에서 " + SU.code + " 를 넣어 주세요."); }
 };
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=20").catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=21").catch(() => {});
 setInterval(() => { if (!document.hidden) sync(); }, 60000);
 
 // ---------- 사진 ----------
@@ -1285,24 +1285,47 @@ async function importPlan(file) {
   closeSheet(); if (!$("viewShelf").classList.contains("hidden")) openShelf(); render(); sync();
   showPlan(nt.id);
 }
-function gmapRoute(names) {
-  let u = "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + encodeURIComponent(names[0]) + "&destination=" + encodeURIComponent(names[names.length - 1]);
-  if (names.length > 2) u += "&waypoints=" + encodeURIComponent(names.slice(1, -1).join("|"));
+// 숙소 주소: 휴대폰에 입력한 주소가 우선, 없으면 계획 파일의 address (선택 항목)
+const stayAddrKey = (tripId, stayId) => "stayaddr:" + tripId + ":" + stayId;
+function stayAddrOf(p, tripId, stayId) {
+  if (!stayId) return "";
+  const local = localStorage.getItem(stayAddrKey(tripId, stayId));
+  if (local) return local;
+  const s = (p.stays || []).find(x => x.id === stayId);
+  return (s && s.address) || "";
+}
+// 출발점(숙소)이 있으면 숙소에서 출발해 명소를 돌고 마지막 명소에서 끝나는 길 안내
+function gmapRoute(names, origin) {
+  const pts = origin ? [origin, ...names] : names;
+  let u = "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + encodeURIComponent(pts[0]) + "&destination=" + encodeURIComponent(pts[pts.length - 1]);
+  if (pts.length > 2) u += "&waypoints=" + encodeURIComponent(pts.slice(1, -1).join("|"));
   return u;
 }
 function showPlan(id) {
   const p = JSON.parse(localStorage.getItem("plan:" + id) || "null");
   if (!p) return alert("이 책에 가져온 계획이 없어요.");
   const pl = new Map((p.places || []).map(x => [x.id, x]));
+  const stayRows = (p.stays || []).map(s => `<div style="margin:8px 0">
+      <b>${esc(s.name)}</b> <small>${esc(String(s.from).slice(5).replace("-", "/"))} ~ ${esc(String(s.to).slice(5).replace("-", "/"))}</small>
+      <input data-stay="${esc(s.id)}" value="${esc(stayAddrOf(p, id, s.id))}" placeholder="숙소 주소 (길 안내의 출발점이 돼요)" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;margin-top:4px;border:2px solid var(--line);border-radius:10px">
+    </div>`).join("");
   const rows = (p.days || []).map(d => {
     const names = (d.stops || []).map(s => pl.get(s)?.name || s);
     const MODE = { flight: "비행기", train: "기차", bus: "버스", car: "자동차", ferry: "배", other: "기타" };
     const label = d.type === "move" ? `이동: ${esc(d.from)} → ${esc(d.to)} (${esc(MODE[d.mode] || d.mode)})` : (names.length ? names.map(esc).join(" → ") : "일정 미정");
-    const map = names.length > 1 ? ` <a href="${gmapRoute(names)}" target="_blank" rel="noopener">구글 지도로 길 안내 ↗</a>` : "";
+    const origin = d.type === "plan" ? stayAddrOf(p, id, d.stayId) : "";
+    const map = (names.length > 1 || (names.length === 1 && origin)) ? ` <a href="${gmapRoute(names, origin)}" target="_blank" rel="noopener">구글 지도로 길 안내 ↗</a>` : "";
     return `<div style="margin:10px 0;font-size:17px"><b>${esc(String(d.date).slice(5).replace("-", "/"))}</b> ${label}${map}</div>`;
   }).join("");
-  sheet(`<h3>${esc(p.trip.title || "여행 계획")}</h3><p class="sub">여행 계획 파일 · 숙소 ${(p.stays || []).length}곳</p>${rows}<button id="pX" class="btn2">닫기</button>`);
+  sheet(`<h3>${esc(p.trip.title || "여행 계획")}</h3>
+    <p class="sub">숙소 주소를 넣으면 길 안내가 숙소에서 출발해요. 주소는 이 휴대폰에만 저장돼요.</p>
+    ${stayRows}${rows}<button id="pX" class="btn2">닫기</button>`);
   $("pX").onclick = closeSheet;
+  document.querySelectorAll("#sheetIn [data-stay]").forEach(inp => inp.onchange = () => {
+    const v = inp.value.trim();
+    if (v) localStorage.setItem(stayAddrKey(id, inp.dataset.stay), v); else localStorage.removeItem(stayAddrKey(id, inp.dataset.stay));
+    showPlan(id);
+  });
 }
 // 지금 여행이 오래 비어 있으면 「새 여행인가요?」 (하루 한 번)
 async function askTrip() {
@@ -1409,7 +1432,7 @@ async function buildBook() {
 }
 
 </script>
-<script src="vendor/mp4-muxer.js?v=20"></script>
-<script src="video.js?v=20"></script>
+<script src="vendor/mp4-muxer.js?v=21"></script>
+<script src="video.js?v=21"></script>
 </body>
 </html>
