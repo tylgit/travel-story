@@ -3,7 +3,7 @@
   "short_name": "발걸음",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#F4F3F1",
   "theme_color": "#F4F3F1",
   "lang": "ko",
