@@ -677,11 +677,15 @@ function openNote() {
   $("noteCancel").onclick = closeSheet;
   $("noteSave").onclick = async () => {
     const t = $("noteTa").value.trim(); if (!t) return closeSheet();
-    const pos = await locate(4000);
     const d = new Date();
     const ntid = tripIdForNew("note", await loadTrips()); localStorage.setItem("viewTrip", ntid);
-    await putE({ id: newId(), kind: "note", tripId: ntid, createdAt: d.getTime(), tz: -d.getTimezoneOffset(), localDay: dayOf(d), localTime: timeOf(d), ...pos, typed: t, synced: false });
-    closeSheet(); render(); sync();
+    const entry = { id: newId(), kind: "note", tripId: ntid, createdAt: d.getTime(), tz: -d.getTimezoneOffset(), localDay: dayOf(d), localTime: timeOf(d), typed: t, synced: false };
+    await putE(entry);
+    closeSheet(); render();
+    const pos = await locate(4000);
+    const saved = await getE(entry.id);
+    if(saved)await putE({ ...saved, ...pos });
+    sync();
   };
 }
 function openOpenClose() {
@@ -795,6 +799,7 @@ async function sync() {
     await pull();
   } catch (x) {
     if (x.status === 401) { localStorage.removeItem("walkCode"); show("viewLock"); }
+    else toast("동기화 대기 · " + (x.message || "연결 오류") + " · 기기 기록은 유지됩니다");
   } finally { syncing = false; render(); }
 }
 const srv = s => { const o = { ...s }; delete o.fix; delete o.hidden; return o; };
@@ -890,7 +895,7 @@ $("btnSignupGo").onclick = async () => {
   catch (x) { alert("들어가지 못했어요. 번호 화면에서 " + SU.code + " 를 넣어 주세요."); }
 };
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=20").catch(() => {});
-setInterval(() => { if (!document.hidden) sync(); }, 60000);
+setInterval(() => { if (!document.hidden) sync(); }, 25000);
 
 // ---------- 사진 ----------
 let PH = {}, photoFor = null;
