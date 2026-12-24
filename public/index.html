@@ -10,10 +10,10 @@
 <meta name="apple-mobile-web-app-title" content="발걸음">
 <meta name="robots" content="noindex, nofollow">
 <title>발걸음 이야기</title>
-<link rel="manifest" href="manifest.json?v=19">
-<link rel="icon" href="icons/icon-192.png?v=19">
-<link rel="apple-touch-icon" href="icons/icon-192.png?v=19">
-<link rel="stylesheet" href="vendor/fonts/fonts.css?v=19">
+<link rel="manifest" href="manifest.json?v=20">
+<link rel="icon" href="icons/icon-192.png?v=20">
+<link rel="apple-touch-icon" href="icons/icon-192.png?v=20">
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=20">
 <style>
 /* 2판 디자인: 중립 바탕 + 화면마다 해야 할 일 한 곳만 테라코타. 아이콘은 진행자가 Gemini로 만든 3D 그림 */
 :root{--bg:#F4F3F1;--card:#FFFFFF;--ink:#16171C;--ink2:#4A4C55;--line:#E6E3DE;--chip:#EEEBE6;
@@ -220,9 +220,14 @@ a.btn2{text-decoration:none;color:var(--ink)}
   .bph.one img{max-height:4in;width:auto;max-width:100%;margin:0 auto}
   .line1,.bph{break-inside:avoid}
 }
+
+/* 20판: 첫 화면 버전·음성 정보 (음성 기능·저장 방식은 그대로) */
+.app-status{margin:24px auto 14px;padding:16px 12px;max-width:100%;border-top:1px solid #c8c4bd;border-radius:0 0 10px 10px;background:#fff;color:var(--ink2);text-align:center}
+.app-status p{font-size:16px;line-height:1.6;margin:0;overflow-wrap:anywhere}
+.app-status p+p{margin-top:6px}
 </style>
-<script src="i18n_en.js?v=19"></script>
-<script src="i18n.js?v=19"></script>
+<script src="i18n_en.js?v=20"></script>
+<script src="i18n.js?v=20"></script>
 </head>
 <body>
 <div class="wrap">
@@ -245,6 +250,11 @@ a.btn2{text-decoration:none;color:var(--ink)}
   <button id="btnIntroHave" class="btn2">번호가 있어요 — 들어가기</button>
   <p class="sub" id="introInstall"></p>
   <p class="sub">기록(목소리·사진·장소)은 본인 번호로만 보관되어 다른 사람은 볼 수 없습니다. 받아쓰기에는 OpenAI를 씁니다. 받아쓰기 비용은 진행자가 냅니다.</p>
+  <footer class="app-status" data-app-status aria-label="앱 버전과 음성 안내">
+    <p data-app-version>앱 버전: 2026-12-23 · 20판</p>
+    <p data-app-voice>음성: 직접 녹음한 내 목소리</p>
+    <p data-app-stt>받아쓰기: OpenAI · 가입·번호 입력은 기기 음성 인식</p>
+  </footer>
 </section>
 
 <!-- 처음 시작하기 (누구나 또는 초대 열쇠로 가입) -->
@@ -280,6 +290,11 @@ a.btn2{text-decoration:none;color:var(--ink)}
   <input id="codeIn" type="tel" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••••••">
   <div id="lockMsg" class="msg"></div>
   <button id="btnLock" class="act wide">시작하기</button>
+  <footer class="app-status" data-app-status aria-label="앱 버전과 음성 안내">
+    <p data-app-version>앱 버전: 2026-12-23 · 20판</p>
+    <p data-app-voice>음성: 직접 녹음한 내 목소리</p>
+    <p data-app-stt>받아쓰기: OpenAI · 가입·번호 입력은 기기 음성 인식</p>
+  </footer>
 </section>
 
 <!-- 첫 화면 -->
@@ -306,7 +321,12 @@ a.btn2{text-decoration:none;color:var(--ink)}
   <button class="btn2" id="btnFb"><span class="ic"><img class="gi" src="icons/3d/pencil.png" alt=""></span>고칠 점 알리기</button>
   <button class="btn2 hidden" id="btnUsers">친구 번호 관리 (진행자만)</button>
   <button class="btn2 hidden" id="btnFbList">친구들이 보낸 고칠 점 보기</button>
-  <div class="ver">앱 버전: 2026-11-28 (19판 · 위치 → 구글 지도)<br><a href="#" id="btnOut">다른 번호로 들어가기</a><br>장소 이름: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자</div>
+  <footer class="app-status" data-app-status aria-label="앱 버전과 음성 안내">
+    <p data-app-version>앱 버전: 2026-12-23 · 20판</p>
+    <p data-app-voice>음성: 직접 녹음한 내 목소리</p>
+    <p data-app-stt>받아쓰기: OpenAI · 가입·번호 입력은 기기 음성 인식</p>
+  </footer>
+  <div class="ver"><a href="#" id="btnOut">다른 번호로 들어가기</a><br>장소 이름: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자</div>
 </section>
 </div>
 
@@ -387,7 +407,7 @@ function monthNameX(m, en) { const [y, mm] = m.split("-").map(Number); return en
 const enOf = e => { const w = e.fix || e.text || e.typed || ""; return e.en && e.enSrc === w ? e.en : w; };   // 영어 책: 옮긴 글 (없으면 원래 글)
 const tripNameB = (t, en) => en && t.en && t.enSrc === t.name ? t.en : t.name;
 
-const VER = 19;
+const VER = 20;
 const $ = id => document.getElementById(id);
 const KIND = { moment: "지금 이야기", dayend: "오늘 마무리", opening: "여는 말", closing: "맺는 말", note: "글로 남김" };
 const HINTS = ["무엇이 보이세요?", "무슨 소리가 들리세요?", "어떤 냄새가 나세요?", "지금 날씨와 바람은 어떤가요?",
@@ -869,7 +889,7 @@ $("btnSignupGo").onclick = async () => {
   try { const j = await api("check", {}, SU.code); setMe(j); localStorage.setItem("walkCode", SU.code); localStorage.removeItem("viewTrip"); location.reload(); }
   catch (x) { alert("들어가지 못했어요. 번호 화면에서 " + SU.code + " 를 넣어 주세요."); }
 };
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=19").catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=20").catch(() => {});
 setInterval(() => { if (!document.hidden) sync(); }, 60000);
 
 // ---------- 사진 ----------
@@ -1349,7 +1369,8 @@ async function buildBook() {
 }
 
 </script>
-<script src="vendor/mp4-muxer.js?v=19"></script>
-<script src="video.js?v=19"></script>
+<script src="vendor/mp4-muxer.js?v=20"></script>
+<script src="video.js?v=20"></script>
+<script src="app-status.js?v=20" defer></script>
 </body>
 </html>
